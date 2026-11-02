@@ -17,7 +17,7 @@
 
 #include "rendering/shader.hpp"
 #include "core/camera.hpp"
-#include "example/cube.hpp"
+#include "terrain/basic_terrain.hpp"
 
 using namespace std;
 using namespace camera;
@@ -52,26 +52,30 @@ int main(int argc, char* argv[]) {
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
 
-    Camera* camera = new Camera(vec3(0.0f, 0.0f, 10.0f), 0.0f, -90.0f, 45.0f, width, height);
+    Camera* camera = new Camera(vec3(0.0f, 10.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height);
 
-
-    // testing cube
+    BasicTerrain* terrain = new BasicTerrain(512, 512, 1.0f, 50.0f, 1.0f);
+    vector<TerrainVertex> vertices = terrain->getVertices();
+    vector<uint32_t> indices = terrain->getIndices();
     GLuint VAO, VBO, EBO;
     glCreateVertexArrays(1, &VAO);
     glCreateBuffers(1, &VBO);
     glCreateBuffers(1, &EBO);
-    glNamedBufferData(VBO, sizeof(cubeVertices), cubeVertices, GL_STATIC_DRAW);
-    glNamedBufferData(EBO, sizeof(cubeIndices), cubeIndices, GL_STATIC_DRAW);
-    glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(Vertex));
+    glNamedBufferData(VBO, vertices.size() * sizeof(TerrainVertex), vertices.data(), GL_STATIC_DRAW);
+    glNamedBufferData(EBO, indices.size() * sizeof(uint32_t), indices.data(), GL_STATIC_DRAW);
+    glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(TerrainVertex));
     glVertexArrayElementBuffer(VAO, EBO);
     glEnableVertexArrayAttrib(VAO, 0);
-    glVertexArrayAttribFormat(VAO, 0, 3, GL_FLOAT, GL_FALSE, offsetof(Vertex, position));
+    glVertexArrayAttribFormat(VAO, 0, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, position));
     glVertexArrayAttribBinding(VAO, 0, 0);
     glEnableVertexArrayAttrib(VAO, 1);
-    glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, offsetof(Vertex, color));
+    glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, normal));
     glVertexArrayAttribBinding(VAO, 1, 0);
-    Shader* shader = new Shader("res/shaders/cube.vert", "res/shaders/cube.frag");
+    Shader* shader = new Shader("res/shaders/terrain.vert", "res/shaders/terrain.frag");
 
+
+    vector<float> lightPosition = {200.0f, 500.0f, 200.0f};
+    vector<float> lightColor = {1.0f, 1.0f, 1.0f};
 
     bool running = true;
     double delta = 0.0f;
@@ -119,14 +123,25 @@ int main(int argc, char* argv[]) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // rendering
-        
+
         // simple cube test
         mat4 model = mat4(1.0f);
+        model = translate(model, vec3(-256.0f, 0, -256.0f));
         mat4 mvp = viewProjection * model;
+        mat3 normalMatrix = transpose(inverse(mat3(model)));
         shader->activate();
         shader->setMat4("mvp", mvp);
+        shader->setMat4("model", model);
+        shader->setMat3("normalMatrix", normalMatrix);
+        shader->setFloat("lightPosition", lightPosition);
+        shader->setFloat("lightColor", lightColor);
+        shader->setFloat("ambientStrength", 0.15f);
         glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
+        glDrawElements(
+            GL_TRIANGLES,
+            static_cast<GLsizei>(terrain->getIndices().size()),
+            GL_UNSIGNED_INT,
+            nullptr);
 
         // TODO
 

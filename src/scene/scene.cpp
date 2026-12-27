@@ -67,7 +67,7 @@ void Scene::uploadFrameUniforms() {
     frameUniforms.upload(uniforms);
 }
 
-camera::Camera& Scene::getCamera() {
+core::Camera& Scene::getCamera() {
     return camera;
 }
 

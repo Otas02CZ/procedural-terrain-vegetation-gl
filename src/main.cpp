@@ -13,7 +13,7 @@
 
 int main(int, char*[]) {
     try {
-        app::App app;
+        core::App app;
         app.run();
     }
     catch (const std::exception& e) {

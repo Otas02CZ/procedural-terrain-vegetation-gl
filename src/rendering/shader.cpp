@@ -6,7 +6,7 @@
 
 #include "shader.hpp"
 
-namespace shader {
+namespace rendering {
 
 Shader::Shader(const std::string& vertexPath, const std::string& fragPath) {
     id = createShaderProgram(vertexPath, fragPath);

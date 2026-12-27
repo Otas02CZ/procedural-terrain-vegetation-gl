@@ -28,12 +28,12 @@ class Scene {
         void render();
         void drawGui();
 
-        camera::Camera& getCamera();
+        core::Camera& getCamera();
 
     private:
-        camera::Camera camera;
+        core::Camera camera;
         BasicTerrain terrain;
-        shader::Shader terrainShader;
+        rendering::Shader terrainShader;
         rendering::FrameUniformBuffer frameUniforms;
 
         SceneSettings settings;

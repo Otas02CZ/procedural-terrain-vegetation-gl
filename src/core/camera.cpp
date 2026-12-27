@@ -6,7 +6,7 @@
 
 #include "camera.hpp"
 
-namespace camera {
+namespace core {
 
 Camera::Camera(glm::vec3 position, float pitch, float yaw, float fov, int width, int height) {
     this->position = position;

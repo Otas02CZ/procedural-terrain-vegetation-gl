@@ -20,7 +20,7 @@
 
 #include "scene/scene.hpp"
 
-namespace app {
+namespace core {
 
 class App {
     public:

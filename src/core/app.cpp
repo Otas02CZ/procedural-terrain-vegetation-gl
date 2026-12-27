@@ -6,7 +6,7 @@
 
 #include "app.hpp"
 
-namespace app {
+namespace core {
 
 // gl debug messages
 #ifndef NDEBUG

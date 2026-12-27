@@ -11,7 +11,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <SDL3/SDL.h>
 
-namespace camera {
+namespace core {
 
 class Camera {
     public:

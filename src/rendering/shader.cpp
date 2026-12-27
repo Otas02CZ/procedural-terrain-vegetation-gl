@@ -1,4 +1,8 @@
-
+// FILE: shader.cpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Represents single shader program, loading, compilation, uniforms ...
 
 #include "shader.hpp"
 

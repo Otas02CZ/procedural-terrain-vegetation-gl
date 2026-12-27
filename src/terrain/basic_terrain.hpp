@@ -1,3 +1,9 @@
+// FILE: basic_terrain.hpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Generates simple noise terrain heightmap and geometry.
+
 #pragma once
 
 #include <vector>

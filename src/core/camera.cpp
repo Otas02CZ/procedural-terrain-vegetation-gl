@@ -1,4 +1,8 @@
-
+// FILE: camera.cpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Camera handling, user input, movement.
 
 #include "camera.hpp"
 

@@ -1,4 +1,8 @@
-
+// FILE: main.cpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Application entry point.
 
 #include <iostream>
 #include <cstdint>

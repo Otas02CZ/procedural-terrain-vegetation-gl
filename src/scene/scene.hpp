@@ -6,6 +6,9 @@
 
 #pragma once
 
+#include <cstdio>
+#include <initializer_list>
+
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
 #include <glm/glm.hpp>

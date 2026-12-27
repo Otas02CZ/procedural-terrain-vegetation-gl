@@ -6,8 +6,6 @@
 
 #include "terrain.hpp"
 
-#include "terrain/terrain_generator.hpp"
-
 namespace terrain {
 
 Terrain::Terrain(const TerrainSettings& settings)

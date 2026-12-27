@@ -11,6 +11,7 @@
 #include "rendering/shader.hpp"
 #include "terrain/heightmap.hpp"
 #include "terrain/terrain_settings.hpp"
+#include "terrain/terrain_generator.hpp"
 
 namespace terrain {
 

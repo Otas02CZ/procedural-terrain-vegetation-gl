@@ -8,6 +8,22 @@
 
 namespace scene {
 
+// dropdown with fixed values in meters
+static void comboMeters(const char* label, float& value, std::initializer_list<float> options) {
+    char text[16];
+    std::snprintf(text, sizeof(text), "%g m", value);
+
+    if (ImGui::BeginCombo(label, text)) {
+        for (float option : options) {
+            std::snprintf(text, sizeof(text), "%g m", option);
+            if (ImGui::Selectable(text, option == value)) {
+                value = option;
+            }
+        }
+        ImGui::EndCombo();
+    }
+}
+
 Scene::Scene(int width, int height)
     : camera(glm::vec3(0.0f, 60.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height),
       terrain(settings.terrain),
@@ -37,7 +53,17 @@ void Scene::drawGui() {
     ImGui::ColorEdit3("Color", glm::value_ptr(settings.sun.color));
     ImGui::SliderFloat("Ambient", &settings.sun.ambient, 0.0f, 1.0f);
 
+    ImGui::SeparatorText("Terrain");
+    ImGui::InputInt("Seed", &settings.terrain.seed);
+    comboMeters("World size", settings.terrain.worldSize, {512.0f, 1024.0f, 2048.0f});
+    comboMeters("Spacing", settings.terrain.spacing, {0.5f, 1.0f, 2.0f, 4.0f});
+    ImGui::SliderFloat("Max height", &settings.terrain.maxHeight, 10.0f, 200.0f, "%.0f m");
+    if (ImGui::Button("Regenerate")) {
+        terrain.regenerate(settings.terrain);
+    }
+
     ImGui::SeparatorText("Rendering");
+    ImGui::SliderFloat("Detail", &settings.terrain.detail, 10.0f, 100.0f, "%.0f");
     ImGui::Checkbox("Wireframe", &settings.wireframe);
 
     ImGui::End();

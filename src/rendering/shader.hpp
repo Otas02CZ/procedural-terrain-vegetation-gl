@@ -26,6 +26,8 @@ class Shader {
 
         // paths are relative to res/shaders
         Shader(const std::string& vertexPath, const std::string& fragPath);
+        // with tessellation
+        Shader(const std::string& vertexPath, const std::string& controlPath, const std::string& evalPath, const std::string& fragPath);
         ~Shader();
         Shader(const Shader&) = delete;
         Shader& operator=(const Shader&) = delete;
@@ -55,8 +57,7 @@ class Shader {
     private:
         std::string readFile(const std::string& path);
         unsigned int loadCompileShader(GLenum type, const std::string& path);
-        unsigned int assembleShader(unsigned int vertex, unsigned int fragment);
-        unsigned int createShaderProgram(const std::string& vertexPath, const std::string& fragPath);
+        unsigned int assembleShader(const std::vector<unsigned int>& shaders);
 };
 
 }

@@ -9,8 +9,22 @@
 namespace rendering {
 
 Shader::Shader(const std::string& vertexPath, const std::string& fragPath) {
-    id = createShaderProgram(vertexPath, fragPath);
+    id = assembleShader({
+        loadCompileShader(GL_VERTEX_SHADER, vertexPath),
+        loadCompileShader(GL_FRAGMENT_SHADER, fragPath)
+    });
     std::cout << "shader prog ready, vert: " << vertexPath << " frag: " << fragPath << std::endl;
+}
+
+Shader::Shader(const std::string& vertexPath, const std::string& controlPath, const std::string& evalPath, const std::string& fragPath) {
+    id = assembleShader({
+        loadCompileShader(GL_VERTEX_SHADER, vertexPath),
+        loadCompileShader(GL_TESS_CONTROL_SHADER, controlPath),
+        loadCompileShader(GL_TESS_EVALUATION_SHADER, evalPath),
+        loadCompileShader(GL_FRAGMENT_SHADER, fragPath)
+    });
+    std::cout << "shader prog ready, vert: " << vertexPath << " tesc: " << controlPath
+        << " tese: " << evalPath << " frag: " << fragPath << std::endl;
 }
 
 Shader::~Shader() {
@@ -54,11 +68,12 @@ unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
     return shader;
 }
 
-unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) {
+unsigned int Shader::assembleShader(const std::vector<unsigned int>& shaders) {
     unsigned int shaderProgram;
     shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertex);
-    glAttachShader(shaderProgram, fragment);
+    for (unsigned int shader : shaders) {
+        glAttachShader(shaderProgram, shader);
+    }
     glLinkProgram(shaderProgram);
     int  success;
     char infoLog[512];
@@ -68,16 +83,10 @@ unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) 
         throw std::runtime_error(std::string("Failed to link shader program\n") + infoLog);
     }
 
-    glDeleteShader(vertex);
-    glDeleteShader(fragment);
+    for (unsigned int shader : shaders) {
+        glDeleteShader(shader);
+    }
 
-    return shaderProgram;
-}
-
-unsigned int Shader::createShaderProgram(const std::string& vertexPath, const std::string& fragPath) {
-    unsigned int vertexShader = loadCompileShader(GL_VERTEX_SHADER, vertexPath);
-    unsigned int fragShader = loadCompileShader(GL_FRAGMENT_SHADER, fragPath);
-    unsigned int shaderProgram = assembleShader(vertexShader, fragShader);
     return shaderProgram;
 }
 

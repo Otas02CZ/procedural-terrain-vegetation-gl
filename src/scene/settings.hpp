@@ -18,4 +18,9 @@ struct SunSettings {
     float ambient = 0.15f;
 };
 
+struct SceneSettings {
+    SunSettings sun;
+    bool wireframe = false;
+};
+
 }

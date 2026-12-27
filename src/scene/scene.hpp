@@ -10,6 +10,8 @@
 #include <glad/gl.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <imgui.h>
 
 #include "core/camera.hpp"
 #include "rendering/frame_uniforms.hpp"
@@ -24,6 +26,7 @@ class Scene {
         Scene(int width, int height);
 
         void render();
+        void drawGui();
 
         camera::Camera& getCamera();
 
@@ -33,7 +36,7 @@ class Scene {
         shader::Shader terrainShader;
         rendering::FrameUniformBuffer frameUniforms;
 
-        SunSettings sun;
+        SceneSettings settings;
 
         void uploadFrameUniforms();
 };

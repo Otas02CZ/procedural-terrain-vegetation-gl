@@ -25,10 +25,30 @@ void Scene::render() {
     model = glm::translate(model, glm::vec3(-256.0f, 0, -256.0f));
     terrainShader.activate();
     terrainShader.setMat4("model", model);
+    glPolygonMode(GL_FRONT_AND_BACK, settings.wireframe ? GL_LINE : GL_FILL);
     terrain.draw();
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+}
+
+void Scene::drawGui() {
+    // start centered
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Once, ImVec2(0.5f, 0.5f));
+    ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+
+    ImGui::SeparatorText("Sun");
+    ImGui::SliderFloat("Azimuth", &settings.sun.azimuth, 0.0f, 360.0f, "%.0f deg");
+    ImGui::SliderFloat("Elevation", &settings.sun.elevation, 0.0f, 90.0f, "%.0f deg");
+    ImGui::ColorEdit3("Color", glm::value_ptr(settings.sun.color));
+    ImGui::SliderFloat("Ambient", &settings.sun.ambient, 0.0f, 1.0f);
+
+    ImGui::SeparatorText("Rendering");
+    ImGui::Checkbox("Wireframe", &settings.wireframe);
+
+    ImGui::End();
 }
 
 void Scene::uploadFrameUniforms() {
+    const SunSettings& sun = settings.sun;
     float azimuth = glm::radians(sun.azimuth);
     float elevation = glm::radians(sun.elevation);
     glm::vec3 sunDirection(

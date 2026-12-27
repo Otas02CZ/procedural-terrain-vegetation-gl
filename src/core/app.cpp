@@ -84,6 +84,7 @@ void App::initWindow() {
 
 void App::initGui() {
     ImGui::CreateContext();
+    ImGui::GetIO().IniFilename = nullptr;
     ImGui_ImplSDL3_InitForOpenGL(window, context);
     ImGui_ImplOpenGL3_Init("#version 450 core");
 }
@@ -159,7 +160,10 @@ void App::renderGui()
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    // todo scene gui
+    // visible only when the mouse is free
+    if (!mouseCaptured) {
+        scene->drawGui();
+    }
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

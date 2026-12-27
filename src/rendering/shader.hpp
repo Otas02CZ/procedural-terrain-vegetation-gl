@@ -24,7 +24,11 @@ class Shader {
     public:
         unsigned int id;
 
+        // paths are relative to res/shaders
         Shader(const std::string& vertexPath, const std::string& fragPath);
+        ~Shader();
+        Shader(const Shader&) = delete;
+        Shader& operator=(const Shader&) = delete;
 
         void activate();
 
@@ -50,7 +54,7 @@ class Shader {
 
     private:
         std::string readFile(const std::string& path);
-        unsigned int loadCompileShader(GLenum type, const std::string& source);
+        unsigned int loadCompileShader(GLenum type, const std::string& path);
         unsigned int assembleShader(unsigned int vertex, unsigned int fragment);
         unsigned int createShaderProgram(const std::string& vertexPath, const std::string& fragPath);
 };

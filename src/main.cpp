@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) {
     glEnableVertexArrayAttrib(VAO, 1);
     glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, normal));
     glVertexArrayAttribBinding(VAO, 1, 0);
-    Shader* shader = new Shader("res/shaders/terrain.vert", "res/shaders/terrain.frag");
+    Shader* shader = new Shader("terrain.vert", "terrain.frag");
 
 
     std::vector<float> lightPosition = {200.0f, 500.0f, 200.0f};

@@ -13,10 +13,14 @@ Shader::Shader(const std::string& vertexPath, const std::string& fragPath) {
     std::cout << "shader prog ready, vert: " << vertexPath << " frag: " << fragPath << std::endl;
 }
 
+Shader::~Shader() {
+    glDeleteProgram(id);
+}
+
 
 std::string Shader::readFile(const std::string& path)
 {
-    std::ifstream file(path);
+    std::ifstream file(RESOURCE_DIR "/shaders/" + path);
 
     if (!file) {
         throw std::runtime_error("Failed to open file: " + path);
@@ -29,12 +33,15 @@ std::string Shader::readFile(const std::string& path)
 }
 
 
-unsigned int Shader::loadCompileShader(GLenum type, const std::string& source) {
+unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
     unsigned int shader;
     shader = glCreateShader(type);
-    const char* sourceChars = source.c_str();
+    std::string common = readFile("common.glsl");
+    std::string source = readFile(path);
 
-    glShaderSource(shader, 1, &sourceChars, NULL);
+    // add shader header, include common.glsl, keep line numbers in errors
+    const char* sources[] = {"#version 450 core\n", common.c_str(), "#line 1\n", source.c_str()};
+    glShaderSource(shader, 4, sources, NULL);
     glCompileShader(shader);
 
     int  success;
@@ -43,7 +50,7 @@ unsigned int Shader::loadCompileShader(GLenum type, const std::string& source) {
     if(!success)
     {
         glGetShaderInfoLog(shader, 512, NULL, infoLog); 
-        std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+        throw std::runtime_error("Failed to compile shader: " + path + "\n" + infoLog);
     }
 
     return shader;
@@ -60,7 +67,7 @@ unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) 
     glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
     if(!success) {
         glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-        std::cout << "ERROR::SHADER::LINK_FAILED\n" << infoLog << std::endl;
+        throw std::runtime_error(std::string("Failed to link shader program\n") + infoLog);
     }
 
     glDeleteShader(vertex);
@@ -70,10 +77,8 @@ unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) 
 }
 
 unsigned int Shader::createShaderProgram(const std::string& vertexPath, const std::string& fragPath) {
-    std::string vertexSource = readFile(vertexPath);
-    std::string fragSource = readFile(fragPath);
-    unsigned int vertexShader = loadCompileShader(GL_VERTEX_SHADER, vertexSource);
-    unsigned int fragShader = loadCompileShader(GL_FRAGMENT_SHADER, fragSource);
+    unsigned int vertexShader = loadCompileShader(GL_VERTEX_SHADER, vertexPath);
+    unsigned int fragShader = loadCompileShader(GL_FRAGMENT_SHADER, fragPath);
     unsigned int shaderProgram = assembleShader(vertexShader, fragShader);
     return shaderProgram;
 }

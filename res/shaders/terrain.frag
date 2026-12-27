@@ -1,6 +1,3 @@
-
-#version 450 core
-
 in vec3 worldPosition;
 in vec3 worldNormal;
 

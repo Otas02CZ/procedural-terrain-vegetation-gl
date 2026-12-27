@@ -1,0 +1,27 @@
+// FILE: terrain_generator.hpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Generates terrain heightmap.
+
+#pragma once
+
+#include <FastNoiseLite.h>
+
+#include "terrain/heightmap.hpp"
+#include "terrain/terrain_settings.hpp"
+
+namespace terrain {
+
+class TerrainGenerator {
+    public:
+        Heightmap generate(const TerrainSettings& settings);
+
+    private:
+        // meters
+        static constexpr float MIN_HEIGHT = 1.0f;
+
+        Heightmap generateNoise(const TerrainSettings& settings);
+};
+
+}

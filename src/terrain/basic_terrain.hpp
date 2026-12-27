@@ -2,12 +2,13 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Generates simple noise terrain heightmap and geometry.
+// NOTE: Generates simple noise terrain heightmap, geometry and draws it.
 
 #pragma once
 
 #include <vector>
 #include <cstdint>
+#include <cstddef>
 #include <algorithm>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
@@ -22,8 +23,11 @@ struct TerrainVertex {
 class BasicTerrain {
     public:
         BasicTerrain(int width, int depth, float minHeight, float maxHeight, float spacing);
-        const std::vector<TerrainVertex>& getVertices() const;
-        const std::vector<std::uint32_t>& getIndices() const;
+        ~BasicTerrain();
+        BasicTerrain(const BasicTerrain&) = delete;
+        BasicTerrain& operator=(const BasicTerrain&) = delete;
+
+        void draw() const;
 
     private:
         int width;
@@ -31,12 +35,16 @@ class BasicTerrain {
         std::vector<float> heightmap;
         std::vector<TerrainVertex> vertices;
         std::vector<std::uint32_t> indices;
+        // buffers
+        GLuint vao;
+        GLuint vbo;
+        GLuint ebo;
 
         void setHeight(int x, int z, float value);
         float getHeight(int x, int z) const;
         float getHeightClamp(int x, int z) const;
 
-
         void generateHeightmap(float spacing, float minHeight, float maxHeight);
+        void createBuffers();
 
 };

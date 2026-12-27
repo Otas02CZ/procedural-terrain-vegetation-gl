@@ -57,22 +57,6 @@ int main(int argc, char* argv[]) {
     Camera* camera = new Camera(glm::vec3(0.0f, 10.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height);
 
     BasicTerrain* terrain = new BasicTerrain(512, 512, 1.0f, 50.0f, 1.0f);
-    const std::vector<TerrainVertex>& vertices = terrain->getVertices();
-    const std::vector<std::uint32_t>& indices = terrain->getIndices();
-    GLuint VAO, VBO, EBO;
-    glCreateVertexArrays(1, &VAO);
-    glCreateBuffers(1, &VBO);
-    glCreateBuffers(1, &EBO);
-    glNamedBufferData(VBO, vertices.size() * sizeof(TerrainVertex), vertices.data(), GL_STATIC_DRAW);
-    glNamedBufferData(EBO, indices.size() * sizeof(std::uint32_t), indices.data(), GL_STATIC_DRAW);
-    glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(TerrainVertex));
-    glVertexArrayElementBuffer(VAO, EBO);
-    glEnableVertexArrayAttrib(VAO, 0);
-    glVertexArrayAttribFormat(VAO, 0, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, position));
-    glVertexArrayAttribBinding(VAO, 0, 0);
-    glEnableVertexArrayAttrib(VAO, 1);
-    glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, normal));
-    glVertexArrayAttribBinding(VAO, 1, 0);
     Shader* shader = new Shader("terrain.vert", "terrain.frag");
 
 
@@ -136,12 +120,7 @@ int main(int argc, char* argv[]) {
         shader->setFloat("lightPosition", lightPosition);
         shader->setFloat("lightColor", lightColor);
         shader->setFloat("ambientStrength", 0.15f);
-        glBindVertexArray(VAO);
-        glDrawElements(
-            GL_TRIANGLES,
-            static_cast<GLsizei>(terrain->getIndices().size()),
-            GL_UNSIGNED_INT,
-            nullptr);
+        terrain->draw();
 
         // TODO
 

@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Generates simple noise terrain heightmap and geometry.
+// NOTE: Generates simple noise terrain heightmap, geometry and draws it.
 
 #include "basic_terrain.hpp"
 
@@ -15,6 +15,18 @@ BasicTerrain::BasicTerrain(int width, int depth, float minHeight, float maxHeigh
     indices.reserve((width - 1) * (depth - 1) * 6);
 
     generateHeightmap(spacing, minHeight, maxHeight);
+    createBuffers();
+}
+
+BasicTerrain::~BasicTerrain() {
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ebo);
+}
+
+void BasicTerrain::draw() const {
+    glBindVertexArray(vao);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, nullptr);
 }
 
 void BasicTerrain::setHeight(int x, int z, float value) {
@@ -31,12 +43,21 @@ float BasicTerrain::getHeightClamp(int x, int z) const {
     return getHeight(x, z);
 }
 
-const std::vector<TerrainVertex>& BasicTerrain::getVertices() const {
-    return vertices;
-}
+void BasicTerrain::createBuffers() {
+    glCreateVertexArrays(1, &vao);
+    glCreateBuffers(1, &vbo);
+    glCreateBuffers(1, &ebo);
+    glNamedBufferData(vbo, vertices.size() * sizeof(TerrainVertex), vertices.data(), GL_STATIC_DRAW);
+    glNamedBufferData(ebo, indices.size() * sizeof(std::uint32_t), indices.data(), GL_STATIC_DRAW);
+    glVertexArrayVertexBuffer(vao, 0, vbo, 0, sizeof(TerrainVertex));
+    glVertexArrayElementBuffer(vao, ebo);
 
-const std::vector<std::uint32_t>& BasicTerrain::getIndices() const {
-    return indices;
+    glEnableVertexArrayAttrib(vao, 0);
+    glVertexArrayAttribFormat(vao, 0, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, position));
+    glVertexArrayAttribBinding(vao, 0, 0);
+    glEnableVertexArrayAttrib(vao, 1);
+    glVertexArrayAttribFormat(vao, 1, 3, GL_FLOAT, GL_FALSE, offsetof(TerrainVertex, normal));
+    glVertexArrayAttribBinding(vao, 1, 0);
 }
 
 

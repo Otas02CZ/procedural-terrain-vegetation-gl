@@ -1,33 +1,31 @@
 
 
-using namespace std;
-
 #include "shader.hpp"
 
 namespace shader {
 
-Shader::Shader(const string& vertexPath, const string& fragPath) {
+Shader::Shader(const std::string& vertexPath, const std::string& fragPath) {
     id = createShaderProgram(vertexPath, fragPath);
-    cout << "shader prog ready, vert: " << vertexPath << " frag: " << fragPath << endl;
+    std::cout << "shader prog ready, vert: " << vertexPath << " frag: " << fragPath << std::endl;
 }
 
 
-string Shader::readFile(const string& path)
+std::string Shader::readFile(const std::string& path)
 {
-    ifstream file(path);
+    std::ifstream file(path);
 
     if (!file) {
-        throw runtime_error("Failed to open file: " + path);
+        throw std::runtime_error("Failed to open file: " + path);
     }
 
-    ostringstream contents;
+    std::ostringstream contents;
     contents << file.rdbuf();
 
     return contents.str();
 }
 
 
-unsigned int Shader::loadCompileShader(GLenum type, const string& source) {
+unsigned int Shader::loadCompileShader(GLenum type, const std::string& source) {
     unsigned int shader;
     shader = glCreateShader(type);
     const char* sourceChars = source.c_str();
@@ -41,7 +39,7 @@ unsigned int Shader::loadCompileShader(GLenum type, const string& source) {
     if(!success)
     {
         glGetShaderInfoLog(shader, 512, NULL, infoLog); 
-        cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << endl;
+        std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
     }
 
     return shader;
@@ -58,7 +56,7 @@ unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) 
     glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
     if(!success) {
         glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-        cout << "ERROR::SHADER::LINK_FAILED\n" << infoLog << endl;
+        std::cout << "ERROR::SHADER::LINK_FAILED\n" << infoLog << std::endl;
     }
 
     glDeleteShader(vertex);
@@ -67,9 +65,9 @@ unsigned int Shader::assembleShader(unsigned int vertex, unsigned int fragment) 
     return shaderProgram;
 }
 
-unsigned int Shader::createShaderProgram(const string& vertexPath, const string& fragPath) {
-    string vertexSource = readFile(vertexPath);
-    string fragSource = readFile(fragPath);
+unsigned int Shader::createShaderProgram(const std::string& vertexPath, const std::string& fragPath) {
+    std::string vertexSource = readFile(vertexPath);
+    std::string fragSource = readFile(fragPath);
     unsigned int vertexShader = loadCompileShader(GL_VERTEX_SHADER, vertexSource);
     unsigned int fragShader = loadCompileShader(GL_FRAGMENT_SHADER, fragSource);
     unsigned int shaderProgram = assembleShader(vertexShader, fragShader);
@@ -80,11 +78,11 @@ void Shader::activate() {
     glUseProgram(id);
 }
 
-void Shader::setBool(const string& name, bool value) const {
+void Shader::setBool(const std::string& name, bool value) const {
     glUniform1i(glGetUniformLocation(id, name.c_str()), (int)value);
 }
 
-void Shader::setBool(const string& name, vector<bool>& value) const {
+void Shader::setBool(const std::string& name, std::vector<bool>& value) const {
     switch (value.size()) {
         case 1:
             glUniform1i(glGetUniformLocation(id, name.c_str()), (int)value[0]);
@@ -102,11 +100,11 @@ void Shader::setBool(const string& name, vector<bool>& value) const {
     }
 }
 
-void Shader::setInt(const string& name, int value) const {
+void Shader::setInt(const std::string& name, int value) const {
     glUniform1i(glGetUniformLocation(id, name.c_str()), value);
 }
 
-void Shader::setInt(const string& name, vector<int>& value) const {
+void Shader::setInt(const std::string& name, std::vector<int>& value) const {
     switch (value.size()) {
         case 1:
             glUniform1i(glGetUniformLocation(id, name.c_str()), value[0]);
@@ -124,11 +122,11 @@ void Shader::setInt(const string& name, vector<int>& value) const {
     }
 }
 
-void Shader::setUnsignedInt(const string& name, unsigned int value) const {
+void Shader::setUnsignedInt(const std::string& name, unsigned int value) const {
     glUniform1ui(glGetUniformLocation(id, name.c_str()), value);
 }
 
-void Shader::setUnsignedInt(const string& name, vector<unsigned int>& value) const {
+void Shader::setUnsignedInt(const std::string& name, std::vector<unsigned int>& value) const {
     switch (value.size()) {
         case 1:
             glUniform1ui(glGetUniformLocation(id, name.c_str()), value[0]);
@@ -146,11 +144,11 @@ void Shader::setUnsignedInt(const string& name, vector<unsigned int>& value) con
     }
 }
 
-void Shader::setFloat(const string& name, float value) const {
+void Shader::setFloat(const std::string& name, float value) const {
     glUniform1f(glGetUniformLocation(id, name.c_str()), value);
 }
 
-void Shader::setFloat(const string& name, vector<float>& value) const {
+void Shader::setFloat(const std::string& name, std::vector<float>& value) const {
     switch (value.size()) {
         case 1:
             glUniform1f(glGetUniformLocation(id, name.c_str()), value[0]);
@@ -169,48 +167,48 @@ void Shader::setFloat(const string& name, vector<float>& value) const {
 }
 
 // square
-void Shader::setMat2(const string& name, const glm::mat2& value) const {
+void Shader::setMat2(const std::string& name, const glm::mat2& value) const {
     glUniformMatrix2fv(glGetUniformLocation(id, name.c_str()),
                        1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat3(const string& name, const glm::mat3& value) const {
+void Shader::setMat3(const std::string& name, const glm::mat3& value) const {
     glUniformMatrix3fv(glGetUniformLocation(id, name.c_str()),
                        1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat4(const string& name, const glm::mat4& value) const {
+void Shader::setMat4(const std::string& name, const glm::mat4& value) const {
     glUniformMatrix4fv(glGetUniformLocation(id, name.c_str()),
                        1, GL_FALSE, glm::value_ptr(value));
 }
 
 // rectangular
-void Shader::setMat2x3(const string& name, const glm::mat2x3& value) const {
+void Shader::setMat2x3(const std::string& name, const glm::mat2x3& value) const {
     glUniformMatrix2x3fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat2x4(const string& name, const glm::mat2x4& value) const {
+void Shader::setMat2x4(const std::string& name, const glm::mat2x4& value) const {
     glUniformMatrix2x4fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat3x2(const string& name, const glm::mat3x2& value) const {
+void Shader::setMat3x2(const std::string& name, const glm::mat3x2& value) const {
     glUniformMatrix3x2fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat3x4(const string& name, const glm::mat3x4& value) const {
+void Shader::setMat3x4(const std::string& name, const glm::mat3x4& value) const {
     glUniformMatrix3x4fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat4x2(const string& name, const glm::mat4x2& value) const {
+void Shader::setMat4x2(const std::string& name, const glm::mat4x2& value) const {
     glUniformMatrix4x2fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setMat4x3(const string& name, const glm::mat4x3& value) const {
+void Shader::setMat4x3(const std::string& name, const glm::mat4x3& value) const {
     glUniformMatrix4x3fv(glGetUniformLocation(id, name.c_str()),
                          1, GL_FALSE, glm::value_ptr(value));
 }

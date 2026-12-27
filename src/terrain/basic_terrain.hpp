@@ -1,4 +1,4 @@
-
+#pragma once
 
 #include <vector>
 #include <cstdint>
@@ -7,31 +7,28 @@
 #include <glm/glm.hpp>
 #include <FastNoiseLite.h>
 
-using namespace std;
-using namespace glm;
-
 
 struct TerrainVertex {
-    vec3 position;
-    vec3 normal;
+    glm::vec3 position;
+    glm::vec3 normal;
 };
 
 class BasicTerrain {
     public:
         BasicTerrain(int width, int depth, float minHeight, float maxHeight, float spacing);
-        vector<TerrainVertex> getVertices();
-        vector<uint32_t> getIndices();
+        const std::vector<TerrainVertex>& getVertices() const;
+        const std::vector<std::uint32_t>& getIndices() const;
 
     private:
         int width;
         int depth;
-        vector<float> heightmap;
-        vector<TerrainVertex> vertices;
-        vector<uint32_t> indices;
+        std::vector<float> heightmap;
+        std::vector<TerrainVertex> vertices;
+        std::vector<std::uint32_t> indices;
 
         void setHeight(int x, int z, float value);
-        float getHeight(int x, int z);
-        float getHeightClamp(int x, int z);
+        float getHeight(int x, int z) const;
+        float getHeightClamp(int x, int z) const;
 
 
         void generateHeightmap(float spacing, float minHeight, float maxHeight);

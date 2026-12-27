@@ -1,7 +1,5 @@
 #pragma once
 
-using namespace std;
-
 #include <iostream>
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
@@ -20,18 +18,18 @@ class Shader {
     public:
         unsigned int id;
 
-        Shader(const string& vertexPath, const string& fragPath);
+        Shader(const std::string& vertexPath, const std::string& fragPath);
 
         void activate();
 
-        void setBool(const string& name, bool value) const;
-        void setBool(const string& name, vector<bool>& value) const;
-        void setInt(const string& name, int value) const;
-        void setInt(const string& name, vector<int>& value) const;
-        void setUnsignedInt(const string& name, unsigned int value) const;
-        void setUnsignedInt(const string& name, vector<unsigned int>& value) const;
-        void setFloat(const string& name, float value) const;
-        void setFloat(const string& name, vector<float>& value) const;
+        void setBool(const std::string& name, bool value) const;
+        void setBool(const std::string& name, std::vector<bool>& value) const;
+        void setInt(const std::string& name, int value) const;
+        void setInt(const std::string& name, std::vector<int>& value) const;
+        void setUnsignedInt(const std::string& name, unsigned int value) const;
+        void setUnsignedInt(const std::string& name, std::vector<unsigned int>& value) const;
+        void setFloat(const std::string& name, float value) const;
+        void setFloat(const std::string& name, std::vector<float>& value) const;
 
         void setMat2(const std::string& name, const glm::mat2& value) const;
         void setMat3(const std::string& name, const glm::mat3& value) const;
@@ -45,10 +43,10 @@ class Shader {
         void setMat4x3(const std::string& name, const glm::mat4x3& value) const;
 
     private:
-        string readFile(const string& path);
-        unsigned int loadCompileShader(GLenum type, const string& source);
+        std::string readFile(const std::string& path);
+        unsigned int loadCompileShader(GLenum type, const std::string& source);
         unsigned int assembleShader(unsigned int vertex, unsigned int fragment);
-        unsigned int createShaderProgram(const string& vertexPath, const string& fragPath);
+        unsigned int createShaderProgram(const std::string& vertexPath, const std::string& fragPath);
 };
 
-};
+}

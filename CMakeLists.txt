@@ -61,7 +61,7 @@ target_link_libraries(imgui PUBLIC SDL3::SDL3)
 # GLM
 add_library(glm_headers INTERFACE)
 target_include_directories(glm_headers INTERFACE
-    "${LIBS_DIR}/glm"
+    "${LIBS_DIR}"
 )
 
 # STB

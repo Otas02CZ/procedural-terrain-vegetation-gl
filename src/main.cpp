@@ -19,7 +19,6 @@
 #include "core/camera.hpp"
 #include "terrain/basic_terrain.hpp"
 
-using namespace std;
 using namespace camera;
 using namespace shader;
 
@@ -28,11 +27,10 @@ using namespace shader;
 
 int main(int argc, char* argv[]) {
     int width = WIDTH, height = HEIGHT;
-    cout << "Hello PGR" << endl;
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS))
     {
-        cout << "Failed to initialize SDL" << endl;
+        std::cout << "Failed to initialize SDL" << std::endl;
         return -1;
     }
 
@@ -52,17 +50,17 @@ int main(int argc, char* argv[]) {
     glCullFace(GL_BACK);
     glFrontFace(GL_CCW);
 
-    Camera* camera = new Camera(vec3(0.0f, 10.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height);
+    Camera* camera = new Camera(glm::vec3(0.0f, 10.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height);
 
     BasicTerrain* terrain = new BasicTerrain(512, 512, 1.0f, 50.0f, 1.0f);
-    vector<TerrainVertex> vertices = terrain->getVertices();
-    vector<uint32_t> indices = terrain->getIndices();
+    const std::vector<TerrainVertex>& vertices = terrain->getVertices();
+    const std::vector<std::uint32_t>& indices = terrain->getIndices();
     GLuint VAO, VBO, EBO;
     glCreateVertexArrays(1, &VAO);
     glCreateBuffers(1, &VBO);
     glCreateBuffers(1, &EBO);
     glNamedBufferData(VBO, vertices.size() * sizeof(TerrainVertex), vertices.data(), GL_STATIC_DRAW);
-    glNamedBufferData(EBO, indices.size() * sizeof(uint32_t), indices.data(), GL_STATIC_DRAW);
+    glNamedBufferData(EBO, indices.size() * sizeof(std::uint32_t), indices.data(), GL_STATIC_DRAW);
     glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(TerrainVertex));
     glVertexArrayElementBuffer(VAO, EBO);
     glEnableVertexArrayAttrib(VAO, 0);
@@ -74,8 +72,8 @@ int main(int argc, char* argv[]) {
     Shader* shader = new Shader("res/shaders/terrain.vert", "res/shaders/terrain.frag");
 
 
-    vector<float> lightPosition = {200.0f, 500.0f, 200.0f};
-    vector<float> lightColor = {1.0f, 1.0f, 1.0f};
+    std::vector<float> lightPosition = {200.0f, 500.0f, 200.0f};
+    std::vector<float> lightColor = {1.0f, 1.0f, 1.0f};
 
     bool running = true;
     double delta = 0.0f;
@@ -115,20 +113,18 @@ int main(int argc, char* argv[]) {
 
         camera->processKeyboard(delta);
 
-        mat4 viewProjection = camera->getViewProjectionMatrix();
+        glm::mat4 viewProjection = camera->getViewProjectionMatrix();
 
 
-        // render
+        // rendering
         glClearColor(0.5, 0.5, 0.5, 1);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // rendering
-
-        // simple cube test
-        mat4 model = mat4(1.0f);
-        model = translate(model, vec3(-256.0f, 0, -256.0f));
-        mat4 mvp = viewProjection * model;
-        mat3 normalMatrix = transpose(inverse(mat3(model)));
+        // simple terrain
+        glm::mat4 model = glm::mat4(1.0f);
+        model = glm::translate(model, glm::vec3(-256.0f, 0, -256.0f));
+        glm::mat4 mvp = viewProjection * model;
+        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
         shader->activate();
         shader->setMat4("mvp", mvp);
         shader->setMat4("model", model);

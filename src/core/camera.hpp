@@ -1,45 +1,45 @@
 #pragma once
 
-
-using namespace std;
-
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <SDL3/SDL.h>
 
-using namespace glm;
-
 namespace camera {
-    
-    
+
 class Camera {
     public:
-        
-        Camera(vec3 position, float pitch, float yaw, float fov, int width, int height);
+
+        Camera(glm::vec3 position, float pitch, float yaw, float fov, int width, int height);
 
         void processKeyboard(float delta);
         void onWindowResized(int width, int height);
         void onMouseMotion(SDL_Event event);
 
-        vec3 getPosition();
-        mat4 getViewProjectionMatrix();
-    
+        glm::vec3 getPosition() const;
+        glm::mat4 getViewProjectionMatrix() const;
+
     private:
-        vec3 position;
+        // in meters
+        static constexpr float NEAR_PLANE = 0.5f;
+        static constexpr float FAR_PLANE = 2000.0f;
+        static constexpr float MAX_PITCH = 89.0f;
+
+        glm::vec3 position;
         float pitch;
         float yaw;
         float fov;
         int windowWidth;
         int windowHeight;
         float sensitivity = 0.02f;
+        float speed = 20.0f;
 
-        vec3 cameraFront;
-        vec3 cameraUp;
+        glm::vec3 cameraFront;
+        glm::vec3 cameraUp;
 
-        mat4 view;
-        mat4 projection;
-        mat4 viewProjection;
+        glm::mat4 view;
+        glm::mat4 projection;
+        glm::mat4 viewProjection;
 
         void cameraUpdate();
 };

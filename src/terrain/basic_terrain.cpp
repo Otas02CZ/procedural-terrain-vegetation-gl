@@ -3,15 +3,13 @@
 
 #include "basic_terrain.hpp"
 
-using namespace std;
-
 BasicTerrain::BasicTerrain(int width, int depth, float minHeight, float maxHeight, float spacing) {
     this->width = width;
     this->depth = depth;
 
     heightmap.resize(width * depth);
     vertices.resize(width * depth);
-    indices.resize((width - 1) * (depth - 1) * 6);
+    indices.reserve((width - 1) * (depth - 1) * 6);
 
     generateHeightmap(spacing, minHeight, maxHeight);
 }
@@ -20,21 +18,21 @@ void BasicTerrain::setHeight(int x, int z, float value) {
     heightmap[z * width + x] = value;
 }
 
-float BasicTerrain::getHeight(int x, int z) {
+float BasicTerrain::getHeight(int x, int z) const {
     return heightmap[z * width + x];
 }
 
-float BasicTerrain::getHeightClamp(int x, int z) {
+float BasicTerrain::getHeightClamp(int x, int z) const {
     x = std::clamp(x, 0, width - 1);
     z = std::clamp(z, 0, depth - 1);
     return getHeight(x, z);
 }
 
-vector<TerrainVertex> BasicTerrain::getVertices() {
+const std::vector<TerrainVertex>& BasicTerrain::getVertices() const {
     return vertices;
 }
 
-vector<uint32_t> BasicTerrain::getIndices() {
+const std::vector<std::uint32_t>& BasicTerrain::getIndices() const {
     return indices;
 }
 
@@ -76,7 +74,7 @@ void BasicTerrain::generateHeightmap(float spacing, float minHeight, float maxHe
 
             float dz = (getHeight(x, zu) - getHeight(x, zd)) / ((zu - zd) * spacing);
 
-            vec3 normal = normalize(vec3(-dx, 1.0f, -dz));
+            glm::vec3 normal = glm::normalize(glm::vec3(-dx, 1.0f, -dz));
 
             vertices[index] = {position, normal};
         }
@@ -86,10 +84,10 @@ void BasicTerrain::generateHeightmap(float spacing, float minHeight, float maxHe
     // quad indices
     for (int z = 0; z < depth - 1; z++) {
         for (int x = 0; x < width - 1; x++) {
-            uint32_t i0 = z * width + x;
-            uint32_t i1 = i0 + 1;
-            uint32_t i2 = i0 + width;
-            uint32_t i3 = i2 + 1;
+            std::uint32_t i0 = z * width + x;
+            std::uint32_t i1 = i0 + 1;
+            std::uint32_t i2 = i0 + width;
+            std::uint32_t i3 = i2 + 1;
 
             // ccw
             indices.insert(indices.end(), {

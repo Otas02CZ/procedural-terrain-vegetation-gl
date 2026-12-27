@@ -30,7 +30,7 @@ class Camera {
     private:
         // in meters
         static constexpr float NEAR_PLANE = 0.5f;
-        static constexpr float FAR_PLANE = 2000.0f;
+        static constexpr float FAR_PLANE = 4000.0f;
         static constexpr float MAX_PITCH = 89.0f;
 
         glm::vec3 position;

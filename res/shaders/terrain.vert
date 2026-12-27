@@ -1,15 +1,17 @@
-layout(location = 0) in vec3 aPosition;
-layout(location = 1) in vec3 aNormal;
+out vec3 vPosition;
 
-out vec3 worldPosition;
-out vec3 worldNormal;
+uniform sampler2D heightmap;
+uniform int patchCount;
+uniform float worldSize;
 
-uniform mat4 model;
+const vec2 corners[4] = vec2[](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 1));
 
 void main() {
-    vec4 position = model * vec4(aPosition, 1.0);
-    worldPosition = position.xyz;
-    worldNormal = mat3(model) * aNormal;
+    // one instance is one patch
+    vec2 patchIndex = vec2(gl_InstanceID % patchCount, gl_InstanceID / patchCount);
+    vec2 uv = (patchIndex + corners[gl_VertexID]) / patchCount;
 
-    gl_Position = frame.viewProjection * position;
+    vec2 xz = (uv - 0.5) * worldSize;
+    float height = textureLod(heightmap, heightmapUv(heightmap, uv), 0.0).r;
+    vPosition = vec3(xz.x, height, xz.y);
 }

@@ -1,0 +1,39 @@
+// FILE: terrain.hpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Terrain, owns heightmap, its texture rep and draws it with tessellation.
+
+#pragma once
+
+#include <glad/gl.h>
+
+#include "rendering/shader.hpp"
+#include "terrain/heightmap.hpp"
+#include "terrain/terrain_settings.hpp"
+
+namespace terrain {
+
+class Terrain {
+    public:
+        Terrain(const TerrainSettings& settings);
+        ~Terrain();
+        Terrain(const Terrain&) = delete;
+        Terrain& operator=(const Terrain&) = delete;
+
+        void regenerate(const TerrainSettings& settings);
+        // shader must be active
+        void draw(const rendering::Shader& shader, float detail) const;
+
+    private:
+        // height samples per patch side
+        static constexpr int PATCH_SIZE = 32;
+
+        Heightmap heightmap;
+        unsigned int texture = 0;
+        unsigned int vao = 0;
+
+        void uploadHeightmap();
+};
+
+}

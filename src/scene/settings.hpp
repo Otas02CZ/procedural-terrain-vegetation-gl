@@ -8,6 +8,8 @@
 
 #include <glm/glm.hpp>
 
+#include "terrain/terrain_settings.hpp"
+
 namespace scene {
 
 struct SunSettings {
@@ -20,6 +22,7 @@ struct SunSettings {
 
 struct SceneSettings {
     SunSettings sun;
+    terrain::TerrainSettings terrain;
     bool wireframe = false;
 };
 

@@ -18,8 +18,7 @@ Shader::~Shader() {
 }
 
 
-std::string Shader::readFile(const std::string& path)
-{
+std::string Shader::readFile(const std::string& path) {
     std::ifstream file(RESOURCE_DIR "/shaders/" + path);
 
     if (!file) {
@@ -47,8 +46,7 @@ unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
     int  success;
     char infoLog[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if(!success)
-    {
+    if(!success) {
         glGetShaderInfoLog(shader, 512, NULL, infoLog); 
         throw std::runtime_error("Failed to compile shader: " + path + "\n" + infoLog);
     }

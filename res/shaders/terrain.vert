@@ -4,13 +4,12 @@ layout(location = 1) in vec3 aNormal;
 out vec3 worldPosition;
 out vec3 worldNormal;
 
-uniform mat4 mvp;
 uniform mat4 model;
-uniform mat3 normalMatrix;
 
 void main() {
-    worldPosition = vec3(model * vec4(aPosition, 1.0));
-    worldNormal = normalMatrix * aNormal;
+    vec4 position = model * vec4(aPosition, 1.0);
+    worldPosition = position.xyz;
+    worldNormal = mat3(model) * aNormal;
 
-    gl_Position = mvp * vec4(aPosition, 1.0);
+    gl_Position = frame.viewProjection * position;
 }

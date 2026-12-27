@@ -90,6 +90,14 @@ glm::vec3 Camera::getPosition() const {
     return position;
 }
 
+glm::mat4 Camera::getViewMatrix() const {
+    return view;
+}
+
+glm::mat4 Camera::getProjectionMatrix() const {
+    return projection;
+}
+
 glm::mat4 Camera::getViewProjectionMatrix() const {
     return viewProjection;
 }

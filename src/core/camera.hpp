@@ -23,6 +23,8 @@ class Camera {
         void onMouseMotion(SDL_Event event);
 
         glm::vec3 getPosition() const;
+        glm::mat4 getViewMatrix() const;
+        glm::mat4 getProjectionMatrix() const;
         glm::mat4 getViewProjectionMatrix() const;
 
     private:

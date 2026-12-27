@@ -6,14 +6,15 @@
 
 #pragma once
 
-#include <vector>
-
+#include <SDL3/SDL.h>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "core/camera.hpp"
+#include "rendering/frame_uniforms.hpp"
 #include "rendering/shader.hpp"
+#include "scene/settings.hpp"
 #include "terrain/basic_terrain.hpp"
 
 namespace scene {
@@ -30,10 +31,11 @@ class Scene {
         camera::Camera camera;
         BasicTerrain terrain;
         shader::Shader terrainShader;
+        rendering::FrameUniformBuffer frameUniforms;
 
-        // todo replace with sun in frame uniforms
-        std::vector<float> lightPosition = {200.0f, 500.0f, 200.0f};
-        std::vector<float> lightColor = {1.0f, 1.0f, 1.0f};
+        SunSettings sun;
+
+        void uploadFrameUniforms();
 };
 
 }

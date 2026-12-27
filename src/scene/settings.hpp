@@ -1,0 +1,21 @@
+// FILE: settings.hpp
+// PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
+// AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
+// DATE: 2026
+// NOTE: Configurable options.
+
+#pragma once
+
+#include <glm/glm.hpp>
+
+namespace scene {
+
+struct SunSettings {
+    // degrees
+    float azimuth = 45.0f;
+    float elevation = 60.0f;
+    glm::vec3 color = glm::vec3(1.0f);
+    float ambient = 0.15f;
+};
+
+}

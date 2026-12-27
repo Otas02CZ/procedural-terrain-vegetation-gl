@@ -10,7 +10,6 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <vector>
 
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
@@ -19,9 +18,7 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_opengl3.h>
 
-#include "core/camera.hpp"
-#include "rendering/shader.hpp"
-#include "terrain/basic_terrain.hpp"
+#include "scene/scene.hpp"
 
 namespace app {
 
@@ -40,10 +37,7 @@ class App {
         SDL_Window* window = nullptr;
         SDL_GLContext context = nullptr;
 
-        // todo move to scene
-        std::unique_ptr<camera::Camera> camera;
-        std::unique_ptr<BasicTerrain> terrain;
-        std::unique_ptr<shader::Shader> shader;
+        std::unique_ptr<scene::Scene> scene;
 
         bool running = true;
         bool mouseCaptured = true;

@@ -21,16 +21,13 @@ App::App() {
     initWindow();
     initGui();
     setMouseCaptured(true);
-    // todo move to scene
-    camera = std::make_unique<camera::Camera>(glm::vec3(0.0f, 10.0f, 0.0f), 0.0f, -90.0f, 45.0f, WIDTH, HEIGHT);
-    terrain = std::make_unique<BasicTerrain>(512, 512, 1.0f, 50.0f, 1.0f);
-    shader = std::make_unique<shader::Shader>("terrain.vert", "terrain.frag");
+
+    scene = std::make_unique<scene::Scene>(WIDTH, HEIGHT);
 }
 
 App::~App() {
     // gl objects first
-    shader.reset();
-    terrain.reset();
+    scene.reset();
 
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
@@ -105,9 +102,6 @@ void App::setMouseCaptured(bool captured) {
 }
 
 void App::run() {
-    std::vector<float> lightPosition = {200.0f, 500.0f, 200.0f};
-    std::vector<float> lightColor = {1.0f, 1.0f, 1.0f};
-
     uint64_t lastFrame = SDL_GetTicksNS();
 
     // main loop
@@ -118,27 +112,10 @@ void App::run() {
 
         handleEvents();
         if (!ImGui::GetIO().WantCaptureKeyboard) {
-            camera->processKeyboard(delta);
+            scene->getCamera().processKeyboard(delta);
         }
 
-        // rendering
-        glClearColor(0.5, 0.5, 0.5, 1);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        // simple terrain
-        glm::mat4 model = glm::mat4(1.0f);
-        model = glm::translate(model, glm::vec3(-256.0f, 0, -256.0f));
-        glm::mat4 mvp = camera->getViewProjectionMatrix() * model;
-        glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
-        shader->activate();
-        shader->setMat4("mvp", mvp);
-        shader->setMat4("model", model);
-        shader->setMat3("normalMatrix", normalMatrix);
-        shader->setFloat("lightPosition", lightPosition);
-        shader->setFloat("lightColor", lightColor);
-        shader->setFloat("ambientStrength", 0.15f);
-        terrain->draw();
-
+        scene->render();
         renderGui();
 
         SDL_GL_SwapWindow(window);
@@ -160,7 +137,7 @@ void App::handleEvents()
             // size can be 0 when minimized
             if (width > 0 && height > 0) {
                 glViewport(0, 0, width, height);
-                camera->onWindowResized(width, height);
+                scene->getCamera().onWindowResized(width, height);
             }
         }
         if (event.type == SDL_EVENT_KEY_DOWN) {
@@ -170,7 +147,7 @@ void App::handleEvents()
         }
         if (event.type == SDL_EVENT_MOUSE_MOTION) {
             if (mouseCaptured) {
-                camera->onMouseMotion(event);
+                scene->getCamera().onMouseMotion(event);
             }
         }
     }

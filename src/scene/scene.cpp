@@ -55,6 +55,7 @@ void Scene::drawGui() {
 
     ImGui::SeparatorText("Terrain");
     ImGui::InputInt("Seed", &settings.terrain.seed);
+    ImGui::Text("Do not use 4096 with 0.25 spacing!");
     comboMeters("World size", settings.terrain.worldSize, {512.0f, 1024.0f, 2048.0f, 4096.0f});
     comboMeters("Spacing", settings.terrain.spacing, {0.25f, 0.5f, 1.0f, 2.0f, 4.0f});
     ImGui::SliderFloat("Max height", &settings.terrain.maxHeight, 10.0f, 300.0f, "%.0f m");

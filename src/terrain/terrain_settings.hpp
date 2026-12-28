@@ -10,17 +10,17 @@ namespace terrain {
 
 struct NoiseSettings {
     float baseFrequency = 0.0012f;
-    float hillFrequency = 0.005f;
-    float ridgeFrequency = 0.0025f;
+    float hillFrequency = 0.0042f;
+    float ridgeFrequency = 0.0024f;
 
     // base noise values where mountains start and are full
-    float maskLow = 0.35f;
-    float maskHigh = 0.85f;
+    float maskLow = 0.375f;
+    float maskHigh = 0.95f;
 
     // sum should be 1 to stay within max height
-    float baseWeight = 0.30f;
-    float hillWeight = 0.10f;
-    float ridgeWeight = 0.60f;
+    float baseWeight = 0.38f;
+    float hillWeight = 0.12f;
+    float ridgeWeight = 0.50f;
 };
 
 struct ErosionSettings {
@@ -39,9 +39,9 @@ struct ErosionSettings {
 
 struct TerrainSettings {
     int seed = 42;
-    float worldSize = 1024.0f; // meters
-    float spacing = 1.0f; // meters between height samples
-    float maxHeight = 180.0f;
+    float worldSize = 512.0f; // meters
+    float spacing = 0.5f; // meters between height samples
+    float maxHeight = 300.0f;
     NoiseSettings noise;
     ErosionSettings erosion;
 

@@ -9,7 +9,10 @@
 namespace terrain {
 
 Terrain::Terrain(const TerrainSettings& settings)
-    : heightmap(TerrainGenerator().generate(settings)) {
+    : heightmap(TerrainGenerator().generate(settings)),
+    albedoMaps({"terrain/grass_albedo.jpg", "terrain/forest_albedo.jpg", "terrain/rock_albedo.jpg"},
+               {"terrain/grass_height.jpg", "terrain/forest_height.jpg", "terrain/rock_height.jpg"}, true),
+    normalMaps({"terrain/grass_normal.jpg", "terrain/forest_normal.jpg", "terrain/rock_normal.jpg"}, {}, false) {
     // no vertex data, patches created in vertex shader
     glCreateVertexArrays(1, &vao);
     uploadHeightmap();
@@ -30,6 +33,11 @@ void Terrain::draw(const rendering::Shader& shader, float detail) const {
     int patchCount = (heightmap.getResolution() - 1 + PATCH_SIZE - 1) / PATCH_SIZE;
 
     shader.setInt("heightmap", 0);
+    // unit 1, age map later
+    shader.setInt("albedoMaps", 2);
+    shader.setInt("normalMaps", 3);
+    albedoMaps.bind(2);
+    normalMaps.bind(3);
     shader.setInt("patchCount", patchCount);
     shader.setFloat("worldSize", heightmap.getWorldSize());
     shader.setFloat("detail", detail);

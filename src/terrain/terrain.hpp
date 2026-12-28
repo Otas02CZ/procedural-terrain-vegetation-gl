@@ -9,6 +9,7 @@
 #include <glad/gl.h>
 
 #include "rendering/shader.hpp"
+#include "rendering/texture_array.hpp"
 #include "terrain/heightmap.hpp"
 #include "terrain/terrain_settings.hpp"
 #include "terrain/terrain_generator.hpp"
@@ -31,6 +32,9 @@ class Terrain {
         static constexpr int PATCH_SIZE = 32;
 
         Heightmap heightmap;
+        rendering::TextureArray albedoMaps;
+        rendering::TextureArray normalMaps;
+
         unsigned int texture = 0;
         unsigned int vao = 0;
 

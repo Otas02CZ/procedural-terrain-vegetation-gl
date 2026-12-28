@@ -38,7 +38,7 @@ void Scene::render() {
 
     terrainShader.activate();
     glPolygonMode(GL_FRONT_AND_BACK, settings.wireframe ? GL_LINE : GL_FILL);
-    terrain.draw(terrainShader, settings.terrain.detail);
+    terrain.draw(terrainShader, settings.terrain);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
@@ -95,6 +95,14 @@ void Scene::drawGui() {
     ImGui::SeparatorText("Rendering");
     ImGui::SliderFloat("Detail", &settings.terrain.detail, 10.0f, 100.0f, "%.0f");
     ImGui::Checkbox("Wireframe", &settings.wireframe);
+
+    terrain::MaterialSettings& material = settings.terrain.material;
+    ImGui::SliderFloat("Rock slope low", &material.slopeLow, 0.0f, 90.0f, "%.0f deg");
+    ImGui::SliderFloat("Rock slope high", &material.slopeHigh, 0.0f, 90.0f, "%.0f deg");
+    ImGui::SliderFloat("Forest age low", &material.ageLow, 0.0f, 1.0f);
+    ImGui::SliderFloat("Forest age high", &material.ageHigh, 0.0f, 1.0f);
+    ImGui::SliderFloat("Ground tile", &material.groundScale, 0.5f, 20.0f, "%.1f m");
+    ImGui::SliderFloat("Rock tile", &material.rockScale, 0.5f, 20.0f, "%.1f m");
 
     ImGui::End();
 }

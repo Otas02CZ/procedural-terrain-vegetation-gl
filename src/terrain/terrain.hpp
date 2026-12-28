@@ -25,7 +25,7 @@ class Terrain {
 
         void regenerate(const TerrainSettings& settings);
         // shader must be active
-        void draw(const rendering::Shader& shader, float detail) const;
+        void draw(const rendering::Shader& shader, const TerrainSettings& settings) const;
 
     private:
         // height samples per patch side

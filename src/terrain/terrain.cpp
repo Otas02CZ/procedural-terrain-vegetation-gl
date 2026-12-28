@@ -33,7 +33,7 @@ void Terrain::regenerate(const TerrainSettings& settings) {
     uploadMap(ageMap, ageTexture);
 }
 
-void Terrain::draw(const rendering::Shader& shader, float detail) const {
+void Terrain::draw(const rendering::Shader& shader, const TerrainSettings& settings) const {
     // round up
     int patchCount = (heightmap.getResolution() - 1 + PATCH_SIZE - 1) / PATCH_SIZE;
 
@@ -45,7 +45,15 @@ void Terrain::draw(const rendering::Shader& shader, float detail) const {
     normalMaps.bind(3);
     shader.setInt("patchCount", patchCount);
     shader.setFloat("worldSize", heightmap.getWorldSize());
-    shader.setFloat("detail", detail);
+    shader.setFloat("detail", settings.detail);
+
+    const MaterialSettings& material = settings.material;
+    shader.setFloat("slopeLow", material.slopeLow);
+    shader.setFloat("slopeHigh", material.slopeHigh);
+    shader.setFloat("ageLow", material.ageLow);
+    shader.setFloat("ageHigh", material.ageHigh);
+    shader.setFloat("groundScale", material.groundScale);
+    shader.setFloat("rockScale", material.rockScale);
 
     glBindTextureUnit(0, heightTexture);
     glBindTextureUnit(1, ageTexture);

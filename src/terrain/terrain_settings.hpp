@@ -37,6 +37,22 @@ struct ErosionSettings {
     float gravity = 4.0f; // faster drops
 };
 
+struct MaterialSettings {
+    // slope degrees
+    // rock start, full
+    float slopeLow = 38.0f;
+    float slopeHigh = 50.0f;
+
+    // vegetation age
+    // forest ground start, full
+    float ageLow = 0.4f;
+    float ageHigh = 0.65f;
+
+    // meters per texture tile
+    float groundScale = 3.0f;
+    float rockScale = 6.0f;
+};
+
 struct TerrainSettings {
     int seed = 42;
     float worldSize = 512.0f; // meters
@@ -44,6 +60,7 @@ struct TerrainSettings {
     float maxHeight = 300.0f;
     NoiseSettings noise;
     ErosionSettings erosion;
+    MaterialSettings material;
 
     float ageFrequency = 0.006f; // vegetation placement age, texture blending
 

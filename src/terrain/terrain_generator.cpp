@@ -14,12 +14,27 @@ Heightmap TerrainGenerator::generate(const TerrainSettings& settings) {
 }
 
 Heightmap TerrainGenerator::generateNoise(const TerrainSettings& settings) {
-    FastNoiseLite noise;
-    noise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
-    noise.SetSeed(settings.seed);
-    noise.SetFrequency(0.0075f);
-    noise.SetFractalOctaves(5);
-    noise.SetFractalType(FastNoiseLite::FractalType_FBm);
+    FastNoiseLite baseNoise;
+    baseNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    baseNoise.SetSeed(settings.seed);
+    baseNoise.SetFrequency(0.0012f);
+    baseNoise.SetFractalOctaves(3);
+    baseNoise.SetFractalType(FastNoiseLite::FractalType_FBm);
+
+    FastNoiseLite hillNoise;
+    hillNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    hillNoise.SetSeed(settings.seed + 1);
+    hillNoise.SetFrequency(0.005f);
+    hillNoise.SetFractalOctaves(4);
+    hillNoise.SetFractalType(FastNoiseLite::FractalType_FBm);
+
+    FastNoiseLite ridgeNoise;
+    ridgeNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    ridgeNoise.SetSeed(settings.seed + 2);
+    ridgeNoise.SetFrequency(0.0025f);
+    ridgeNoise.SetFractalOctaves(4);
+    ridgeNoise.SetFractalGain(0.4f);
+    ridgeNoise.SetFractalType(FastNoiseLite::FractalType_Ridged);
 
     Heightmap heightmap(settings.worldSize, settings.spacing);
     int resolution = heightmap.getResolution();
@@ -32,9 +47,21 @@ Heightmap TerrainGenerator::generateNoise(const TerrainSettings& settings) {
             float worldX = x * settings.spacing - halfSize;
             float worldZ = z * settings.spacing - halfSize;
 
-            float noiseValue = noise.GetNoise(worldX, worldZ);
-            noiseValue = (noiseValue + 1.0f) * 0.5f;
-            heightmap.setHeight(x, z, MIN_HEIGHT + noiseValue * (settings.maxHeight - MIN_HEIGHT));
+            // noise sampling
+            float baseValue = baseNoise.GetNoise(worldX, worldZ);
+            baseValue = (baseValue + 1.0f) * 0.5f;
+            float hillValue = hillNoise.GetNoise(worldX, worldZ);
+            hillValue = (hillValue + 1.0f) * 0.5f;
+            float ridgeValue = ridgeNoise.GetNoise(worldX, worldZ);
+            ridgeValue = (ridgeValue + 1.0f) * 0.5f;
+
+            float mountainMask = glm::smoothstep(0.35f, 0.85f, baseValue);
+
+            float height =  0.30f * baseValue * baseValue
+                            + 0.08f * hillValue
+                            + 0.62f * mountainMask * ridgeValue;
+
+            heightmap.setHeight(x, z, MIN_HEIGHT + height * (settings.maxHeight - MIN_HEIGHT));
         }
     }
 

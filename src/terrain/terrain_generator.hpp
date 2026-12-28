@@ -7,6 +7,7 @@
 #pragma once
 
 #include <FastNoiseLite.h>
+#include <glm/glm.hpp>
 
 #include "terrain/heightmap.hpp"
 #include "terrain/terrain_settings.hpp"

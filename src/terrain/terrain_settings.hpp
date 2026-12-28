@@ -12,7 +12,7 @@ struct TerrainSettings {
     int seed = 42;
     float worldSize = 1024.0f; // meters
     float spacing = 1.0f; // meters between height samples
-    float maxHeight = 50.0f;
+    float maxHeight = 180.0f;
 
     // tessellation detail
     float detail = 50.0f;

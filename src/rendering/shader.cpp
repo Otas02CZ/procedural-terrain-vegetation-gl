@@ -53,7 +53,7 @@ unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
     std::string source = readFile(path);
 
     // add shader header, include common.glsl, keep line numbers in errors
-    const char* sources[] = {"#version 450 core\n", common.c_str(), "#line 1\n", source.c_str()};
+    const char* sources[] = {"#version 460 core\n", common.c_str(), "#line 1\n", source.c_str()};
     glShaderSource(shader, 4, sources, NULL);
     glCompileShader(shader);
 

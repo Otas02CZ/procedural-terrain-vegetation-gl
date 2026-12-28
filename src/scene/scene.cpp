@@ -85,6 +85,9 @@ void Scene::drawGui() {
     ImGui::SliderFloat("Evaporation", &erosion.evaporation, 0.0f, 0.1f);
     ImGui::SliderFloat("Gravity", &erosion.gravity, 0.0f, 20.0f);
 
+    ImGui::SeparatorText("Vegetation");
+    ImGui::SliderFloat("Age frequency", &settings.terrain.ageFrequency, 0.001f, 0.02f, "%.4f", ImGuiSliderFlags_Logarithmic);
+
     if (ImGui::Button("Regenerate")) {
         terrain.regenerate(settings.terrain);
     }

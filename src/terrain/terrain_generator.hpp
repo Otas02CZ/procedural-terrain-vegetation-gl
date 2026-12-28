@@ -18,12 +18,15 @@ namespace terrain {
 class TerrainGenerator {
     public:
         Heightmap generate(const TerrainSettings& settings);
+        Heightmap generateAgeMap(const TerrainSettings& settings);
 
     private:
         // meters
         static constexpr float MIN_HEIGHT = 1.0f;
+        // static spacing for vegetation age map
+        static constexpr float AGE_SPACING = 2.0f;
 
-        Heightmap generateNoise(const TerrainSettings& settings);
+        Heightmap generateHeightmap(const TerrainSettings& settings);
 };
 
 }

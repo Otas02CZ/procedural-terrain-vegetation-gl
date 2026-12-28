@@ -45,6 +45,8 @@ struct TerrainSettings {
     NoiseSettings noise;
     ErosionSettings erosion;
 
+    float ageFrequency = 0.006f; // vegetation placement age, texture blending
+
     // tessellation detail
     float detail = 75.0f;
 };

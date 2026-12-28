@@ -2,21 +2,21 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Generates terrain heightmap.
+// NOTE: Generates terrain heightmap and vegetation age map.
 
 #include "terrain_generator.hpp"
 
 namespace terrain {
 
 Heightmap TerrainGenerator::generate(const TerrainSettings& settings) {
-    Heightmap heightmap = generateNoise(settings);
+    Heightmap heightmap = generateHeightmap(settings);
     if (settings.erosion.enabled) {
         DropletErosion().erode(heightmap, settings.erosion, settings.seed);
     }
     return heightmap;
 }
 
-Heightmap TerrainGenerator::generateNoise(const TerrainSettings& settings) {
+Heightmap TerrainGenerator::generateHeightmap(const TerrainSettings& settings) {
     const NoiseSettings& noise = settings.noise;
 
     FastNoiseLite baseNoise;
@@ -73,6 +73,31 @@ Heightmap TerrainGenerator::generateNoise(const TerrainSettings& settings) {
     }
 
     return heightmap;
+}
+
+// vegetation age map
+Heightmap TerrainGenerator::generateAgeMap(const TerrainSettings& settings) {
+    FastNoiseLite noise;
+    noise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    noise.SetSeed(settings.seed + 3);
+    noise.SetFrequency(settings.ageFrequency);
+    noise.SetFractalOctaves(3);
+    noise.SetFractalType(FastNoiseLite::FractalType_FBm);
+
+    Heightmap age(settings.worldSize, AGE_SPACING);
+    int resolution = age.getResolution();
+    float halfSize = settings.worldSize * 0.5f;
+
+    for (int z = 0; z < resolution; z++) {
+        for (int x = 0; x < resolution; x++) {
+            float worldX = x * AGE_SPACING - halfSize;
+            float worldZ = z * AGE_SPACING - halfSize;
+            float value = noise.GetNoise(worldX, worldZ);
+            age.setHeight(x, z, (value + 1.0f) * 0.5f);
+        }
+    }
+
+    return age;
 }
 
 }

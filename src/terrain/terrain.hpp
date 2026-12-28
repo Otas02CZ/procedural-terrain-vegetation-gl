@@ -32,13 +32,15 @@ class Terrain {
         static constexpr int PATCH_SIZE = 32;
 
         Heightmap heightmap;
+        Heightmap ageMap;
         rendering::TextureArray albedoMaps;
         rendering::TextureArray normalMaps;
 
-        unsigned int texture = 0;
+        unsigned int heightTexture = 0;
+        unsigned int ageTexture = 0;
         unsigned int vao = 0;
 
-        void uploadHeightmap();
+        void uploadMap(const Heightmap& map, unsigned int& mapTexture);
 };
 
 }

@@ -55,9 +55,35 @@ void Scene::drawGui() {
 
     ImGui::SeparatorText("Terrain");
     ImGui::InputInt("Seed", &settings.terrain.seed);
-    comboMeters("World size", settings.terrain.worldSize, {512.0f, 1024.0f, 2048.0f});
-    comboMeters("Spacing", settings.terrain.spacing, {0.5f, 1.0f, 2.0f, 4.0f});
-    ImGui::SliderFloat("Max height", &settings.terrain.maxHeight, 10.0f, 200.0f, "%.0f m");
+    comboMeters("World size", settings.terrain.worldSize, {512.0f, 1024.0f, 2048.0f, 4096.0f});
+    comboMeters("Spacing", settings.terrain.spacing, {0.25f, 0.5f, 1.0f, 2.0f, 4.0f});
+    ImGui::SliderFloat("Max height", &settings.terrain.maxHeight, 10.0f, 300.0f, "%.0f m");
+
+    terrain::NoiseSettings& noise = settings.terrain.noise;
+    ImGui::SeparatorText("Noise");
+    ImGui::SliderFloat("Base frequency", &noise.baseFrequency, 0.0002f, 0.012f, "%.4f", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Hill frequency", &noise.hillFrequency, 0.0002f, 0.015f, "%.4f", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Ridge frequency", &noise.ridgeFrequency, 0.0002f, 0.012f, "%.4f", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Mountain mask low", &noise.maskLow, 0.0f, 1.0f);
+    ImGui::SliderFloat("Mountain mask high", &noise.maskHigh, 0.0f, 1.0f);
+    ImGui::SliderFloat("Base weight", &noise.baseWeight, 0.0f, 1.0f);
+    ImGui::SliderFloat("Hill weight", &noise.hillWeight, 0.0f, 1.0f);
+    ImGui::SliderFloat("Ridge weight", &noise.ridgeWeight, 0.0f, 1.0f);
+
+    terrain::ErosionSettings& erosion = settings.terrain.erosion;
+    ImGui::SeparatorText("Erosion");
+    ImGui::Checkbox("Enabled", &erosion.enabled);
+    ImGui::SliderFloat("Droplets per position", &erosion.dropletsPerPosition, 0.0f, 4.0f);
+    ImGui::SliderInt("Max steps", &erosion.maxSteps, 1, 64);
+    ImGui::SliderInt("Radius", &erosion.radius, 1, 8);
+    ImGui::SliderFloat("Inertia", &erosion.inertia, 0.0f, 0.95f);
+    ImGui::SliderFloat("Capacity", &erosion.capacity, 0.0f, 4.0f);
+    ImGui::SliderFloat("Min slope", &erosion.minSlope, 0.0f, 0.1f);
+    ImGui::SliderFloat("Erosion rate", &erosion.erosionRate, 0.0f, 1.0f);
+    ImGui::SliderFloat("Deposition rate", &erosion.depositionRate, 0.0f, 1.0f);
+    ImGui::SliderFloat("Evaporation", &erosion.evaporation, 0.0f, 0.1f);
+    ImGui::SliderFloat("Gravity", &erosion.gravity, 0.0f, 20.0f);
+
     if (ImGui::Button("Regenerate")) {
         terrain.regenerate(settings.terrain);
     }

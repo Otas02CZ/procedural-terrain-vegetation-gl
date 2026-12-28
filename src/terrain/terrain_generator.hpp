@@ -9,6 +9,7 @@
 #include <FastNoiseLite.h>
 #include <glm/glm.hpp>
 
+#include "terrain/droplet_erosion.hpp"
 #include "terrain/heightmap.hpp"
 #include "terrain/terrain_settings.hpp"
 

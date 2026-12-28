@@ -8,14 +8,45 @@
 
 namespace terrain {
 
+struct NoiseSettings {
+    float baseFrequency = 0.0012f;
+    float hillFrequency = 0.005f;
+    float ridgeFrequency = 0.0025f;
+
+    // base noise values where mountains start and are full
+    float maskLow = 0.35f;
+    float maskHigh = 0.85f;
+
+    // sum should be 1 to stay within max height
+    float baseWeight = 0.30f;
+    float hillWeight = 0.10f;
+    float ridgeWeight = 0.60f;
+};
+
+struct ErosionSettings {
+    bool enabled = true;
+    float dropletsPerPosition = 0.625f;
+    int maxSteps = 64; // path length
+    int radius = 2; // samples, size of brush, channels
+    float inertia = 0.1f; // ignores bumps
+    float capacity = 1.0f; // amount of transported soil
+    float minSlope = 0.02f; // more erosion on flat ground
+    float erosionRate = 0.3f; // speed of soil collection
+    float depositionRate = 0.3f; // speed of soil deposition
+    float evaporation = 0.02f; // water slowly evaporates, shorter paths
+    float gravity = 4.0f; // faster drops
+};
+
 struct TerrainSettings {
     int seed = 42;
     float worldSize = 1024.0f; // meters
     float spacing = 1.0f; // meters between height samples
     float maxHeight = 180.0f;
+    NoiseSettings noise;
+    ErosionSettings erosion;
 
     // tessellation detail
-    float detail = 50.0f;
+    float detail = 75.0f;
 };
 
 }

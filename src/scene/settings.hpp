@@ -15,9 +15,11 @@ namespace scene {
 struct SunSettings {
     // degrees
     float azimuth = 45.0f;
-    float elevation = 60.0f;
+    float elevation = 30.0f;
     glm::vec3 color = glm::vec3(1.0f);
     float ambient = 0.15f;
+    // meters around camera
+    float shadowDistance = 1000.0f;
 };
 
 struct SceneSettings {

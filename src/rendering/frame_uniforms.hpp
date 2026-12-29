@@ -16,8 +16,9 @@ struct FrameUniforms {
     glm::mat4 view;
     glm::mat4 projection;
     glm::mat4 viewProjection;
+    glm::mat4 sunViewProjection; // shadow map projection
     glm::vec4 cameraPosition; // w, time in seconds
-    glm::vec4 sunDirection; // points towards the sun
+    glm::vec4 sunDirection; // points towards the sun, w is shadow distance
     glm::vec4 sunColor; // w, ambient strength
 };
 

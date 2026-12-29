@@ -134,7 +134,7 @@ void main() {
     Material ground = blendMaterial(grass, forest, forestAmount);
     Material material = blendMaterial(ground, rock, rockAmount);
 
-    float diffuseStrength = max(dot(material.normal, frame.sunDirection.xyz), 0.0);
+    float diffuseStrength = max(dot(material.normal, frame.sunDirection.xyz), 0.0) * sunShadow(worldPosition);
     vec3 ambient = frame.sunColor.w * frame.sunColor.rgb;
     vec3 diffuse = diffuseStrength * frame.sunColor.rgb;
 

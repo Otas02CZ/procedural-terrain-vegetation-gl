@@ -26,15 +26,25 @@ static void comboMeters(const char* label, float& value, std::initializer_list<f
 
 Scene::Scene(int width, int height)
     : camera(glm::vec3(0.0f, 60.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height),
-      terrain(settings.terrain),
-      terrainShader("terrain.vert", "terrain.tesc", "terrain.tese", "terrain.frag") {
+    terrain(settings.terrain),
+    terrainShader("terrain.vert", "terrain.tesc", "terrain.tese", "terrain.frag"),
+    terrainShadowShader("terrain.vert", "terrain.tesc", "terrain.tese", "shadow.frag") {
+    terrainShadowShader.activate();
+    terrainShadowShader.setBool("shadowPass", true);
 }
 
 void Scene::render() {
+    uploadFrameUniforms();
+    
+    // shadow depth pass
+    shadowMap.begin();
+    terrainShadowShader.activate();
+    terrain.draw(terrainShadowShader, settings.terrain);
+    shadowMap.end();
+
+    // normal render pass
     glClearColor(0.5, 0.5, 0.5, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    uploadFrameUniforms();
 
     terrainShader.activate();
     glPolygonMode(GL_FRONT_AND_BACK, settings.wireframe ? GL_LINE : GL_FILL);
@@ -52,6 +62,7 @@ void Scene::drawGui() {
     ImGui::SliderFloat("Elevation", &settings.sun.elevation, 0.0f, 90.0f, "%.0f deg");
     ImGui::ColorEdit3("Color", glm::value_ptr(settings.sun.color));
     ImGui::SliderFloat("Ambient", &settings.sun.ambient, 0.0f, 1.0f);
+    ImGui::SliderFloat("Shadow distance", &settings.sun.shadowDistance, 50.0f, 2000.0f, "%.0f m");
 
     ImGui::SeparatorText("Terrain");
     ImGui::InputInt("Seed", &settings.terrain.seed);
@@ -121,8 +132,9 @@ void Scene::uploadFrameUniforms() {
     uniforms.view = camera.getViewMatrix();
     uniforms.projection = camera.getProjectionMatrix();
     uniforms.viewProjection = camera.getViewProjectionMatrix();
+    uniforms.sunViewProjection = shadowMap.getViewProjection(camera.getPosition(), sunDirection, sun.shadowDistance);
     uniforms.cameraPosition = glm::vec4(camera.getPosition(), time);
-    uniforms.sunDirection = glm::vec4(sunDirection, 0.0f);
+    uniforms.sunDirection = glm::vec4(sunDirection, sun.shadowDistance);
     uniforms.sunColor = glm::vec4(sun.color, sun.ambient);
     frameUniforms.upload(uniforms);
 }

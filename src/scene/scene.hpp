@@ -18,6 +18,7 @@
 #include "core/camera.hpp"
 #include "rendering/frame_uniforms.hpp"
 #include "rendering/shader.hpp"
+#include "rendering/shadow_map.hpp"
 #include "scene/settings.hpp"
 #include "terrain/terrain.hpp"
 
@@ -38,6 +39,8 @@ class Scene {
         core::Camera camera;
         terrain::Terrain terrain;
         rendering::Shader terrainShader;
+        rendering::Shader terrainShadowShader;
+        rendering::ShadowMap shadowMap;
         rendering::FrameUniformBuffer frameUniforms;
 
         void uploadFrameUniforms();

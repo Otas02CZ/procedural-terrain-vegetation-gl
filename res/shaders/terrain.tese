@@ -7,6 +7,7 @@ out vec2 terrainUv;
 
 uniform sampler2D heightmap;
 uniform float worldSize;
+uniform bool shadowPass;
 
 void main() {
     vec3 a = mix(tcPosition[0], tcPosition[1], gl_TessCoord.x);
@@ -17,5 +18,6 @@ void main() {
     position.y = textureLod(heightmap, heightmapUv(heightmap, terrainUv), 0.0).r;
 
     worldPosition = position;
-    gl_Position = frame.viewProjection * vec4(position, 1.0);
+    mat4 viewProjection = shadowPass ? frame.sunViewProjection : frame.viewProjection;
+    gl_Position = viewProjection * vec4(position, 1.0);
 }

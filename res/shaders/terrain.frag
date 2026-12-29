@@ -67,7 +67,7 @@ Material planarMaterial(int layer, float scale, vec3 normal) {
     vec3 detail = sampleNormal(uv, layer);
     detail = vec3(detail.xy + normal.xz, detail.z * normal.y);
 
-    return Material(color.rgb, color.a, normalize(detail.xyz));
+    return Material(color.rgb, color.a, normalize(detail.xzy));
 }
 
 // projected along all axes, normal is weight, slope areas, rock
@@ -134,7 +134,7 @@ void main() {
     Material ground = blendMaterial(grass, forest, forestAmount);
     Material material = blendMaterial(ground, rock, rockAmount);
 
-    float diffuseStrength = max(dot(normal, frame.sunDirection.xyz), 0.0);
+    float diffuseStrength = max(dot(material.normal, frame.sunDirection.xyz), 0.0);
     vec3 ambient = frame.sunColor.w * frame.sunColor.rgb;
     vec3 diffuse = diffuseStrength * frame.sunColor.rgb;
 

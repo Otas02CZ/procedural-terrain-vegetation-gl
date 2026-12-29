@@ -1,0 +1,5 @@
+Textures are CC0 - https://creativecommons.org/publicdomain/zero/1.0/
+
+Grass textures: https://ambientcg.com/view?id=Grass004
+Forest textures: https://polyhaven.com/a/forest_ground_04
+Rock textures: https://polyhaven.com/a/rock_face_03

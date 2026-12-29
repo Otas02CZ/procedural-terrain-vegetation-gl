@@ -18,6 +18,7 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_opengl3.h>
 
+#include "gui/gui.hpp"
 #include "scene/scene.hpp"
 
 namespace core {
@@ -38,6 +39,7 @@ class App {
         SDL_GLContext context = nullptr;
 
         std::unique_ptr<scene::Scene> scene;
+        gui::Gui gui;
 
         bool running = true;
         bool mouseCaptured = true;

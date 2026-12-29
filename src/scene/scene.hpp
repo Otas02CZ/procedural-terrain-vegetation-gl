@@ -6,14 +6,9 @@
 
 #pragma once
 
-#include <cstdio>
-#include <initializer_list>
-
 #include <SDL3/SDL.h>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include <imgui.h>
 
 #include "core/camera.hpp"
 #include "rendering/frame_uniforms.hpp"
@@ -30,9 +25,14 @@ class Scene {
         Scene(int width, int height);
 
         void render();
-        void drawGui();
+
+        // with current settings
+        void regenerateTerrain();
+        void regenerateTrees();
 
         core::Camera& getCamera();
+        // edited by gui
+        SceneSettings& getSettings();
 
     private:
         SceneSettings settings;

@@ -160,9 +160,10 @@ void App::renderGui()
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
+    gui.drawOverlay();
     // visible only when the mouse is free
     if (!mouseCaptured) {
-        scene->drawGui();
+        gui.drawMenu(*scene);
     }
 
     ImGui::Render();

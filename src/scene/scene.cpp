@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Manages rendered scene. Contains only terrain for now.
+// NOTE: Manages rendered scene. Contains terrain and trees.
 
 #include "scene.hpp"
 
@@ -27,19 +27,27 @@ static void comboMeters(const char* label, float& value, std::initializer_list<f
 Scene::Scene(int width, int height)
     : camera(glm::vec3(0.0f, 60.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height),
     terrain(settings.terrain),
+    vegetation(settings.vegetation, terrain, settings.terrain),
     terrainShader("terrain.vert", "terrain.tesc", "terrain.tese", "terrain.frag"),
-    terrainShadowShader("terrain.vert", "terrain.tesc", "terrain.tese", "shadow.frag") {
+    terrainShadowShader("terrain.vert", "terrain.tesc", "terrain.tese", "shadow.frag"),
+    treeShader("tree.vert", "tree.frag"),
+    treeShadowShader("tree.vert", "tree_shadow.frag") {
     terrainShadowShader.activate();
     terrainShadowShader.setBool("shadowPass", true);
+    treeShadowShader.activate();
+    treeShadowShader.setBool("shadowPass", true);
 }
 
 void Scene::render() {
     uploadFrameUniforms();
-    
+    vegetation.update(camera.getPosition(), settings.vegetation);
+
     // shadow depth pass
     shadowMap.begin();
     terrainShadowShader.activate();
     terrain.draw(terrainShadowShader, settings.terrain);
+    treeShadowShader.activate();
+    vegetation.draw(treeShadowShader);
     shadowMap.end();
 
     // normal render pass
@@ -49,6 +57,8 @@ void Scene::render() {
     terrainShader.activate();
     glPolygonMode(GL_FRONT_AND_BACK, settings.wireframe ? GL_LINE : GL_FILL);
     terrain.draw(terrainShader, settings.terrain);
+    treeShader.activate();
+    vegetation.draw(treeShader);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
@@ -101,6 +111,8 @@ void Scene::drawGui() {
 
     if (ImGui::Button("Regenerate")) {
         terrain.regenerate(settings.terrain);
+        // place trees
+        vegetation.placeTrees(settings.vegetation, terrain, settings.terrain);
     }
 
     ImGui::SeparatorText("Rendering");

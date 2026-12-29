@@ -27,6 +27,9 @@ class Terrain {
         // shader must be active
         void draw(const rendering::Shader& shader, const TerrainSettings& settings) const;
 
+        const Heightmap& getHeightmap() const;
+        const Heightmap& getAgeMap() const;
+
     private:
         // height samples per patch side
         static constexpr int PATCH_SIZE = 32;

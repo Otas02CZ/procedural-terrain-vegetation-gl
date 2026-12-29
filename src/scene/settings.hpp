@@ -9,6 +9,7 @@
 #include <glm/glm.hpp>
 
 #include "terrain/terrain_settings.hpp"
+#include "vegetation/vegetation_settings.hpp"
 
 namespace scene {
 
@@ -19,12 +20,13 @@ struct SunSettings {
     glm::vec3 color = glm::vec3(1.0f);
     float ambient = 0.15f;
     // meters around camera
-    float shadowDistance = 1000.0f;
+    float shadowDistance = 350.0f;
 };
 
 struct SceneSettings {
     SunSettings sun;
     terrain::TerrainSettings terrain;
+    vegetation::VegetationSettings vegetation;
     bool wireframe = false;
 };
 

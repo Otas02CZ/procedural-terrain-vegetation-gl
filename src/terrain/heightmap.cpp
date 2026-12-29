@@ -24,6 +24,21 @@ void Heightmap::setHeight(int x, int z, float value) {
     data[z * resolution + x] = value;
 }
 
+float Heightmap::sample(float x, float z) const {
+    // position in the grid, world center 0, 0
+    float gridX = glm::clamp((x + worldSize * 0.5f) / spacing, 0.0f, resolution - 1.0f);
+    float gridZ = glm::clamp((z + worldSize * 0.5f) / spacing, 0.0f, resolution - 1.0f);
+
+    // first of the four samples around, the last one has no next neighbor
+    int cellX = glm::min(static_cast<int>(gridX), resolution - 2);
+    int cellZ = glm::min(static_cast<int>(gridZ), resolution - 2);
+
+    // along x on both sides, then between them
+    float back = glm::mix(getHeight(cellX, cellZ), getHeight(cellX + 1, cellZ), gridX - cellX);
+    float front = glm::mix(getHeight(cellX, cellZ + 1), getHeight(cellX + 1, cellZ + 1), gridX - cellX);
+    return glm::mix(back, front, gridZ - cellZ);
+}
+
 int Heightmap::getResolution() const {
     return resolution;
 }

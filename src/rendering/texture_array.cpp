@@ -15,7 +15,7 @@ TextureArray::TextureArray(const std::vector<std::string>& colorPaths, const std
 
     for (int layer = 0; layer < layers; layer++) {
         unsigned char* textureData = loadImage(colorPaths[layer], 4);
-        if (!alphaPaths.empty()) {
+        if (!alphaPaths.empty() && !alphaPaths[layer].empty()) {
             loadAlpha(alphaPaths[layer], textureData);
         }
 

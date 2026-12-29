@@ -8,6 +8,8 @@
 
 #include <vector>
 
+#include <glm/glm.hpp>
+
 namespace terrain {
 
 class Heightmap {
@@ -16,6 +18,8 @@ class Heightmap {
 
         float getHeight(int x, int z) const;
         void setHeight(int x, int z, float value);
+        // interpolated between samples, world position in meters
+        float sample(float x, float z) const;
 
         // samples per side
         int getResolution() const;

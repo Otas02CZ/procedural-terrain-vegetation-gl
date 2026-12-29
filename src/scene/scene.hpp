@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Manages rendered scene. Contains only terrain for now.
+// NOTE: Manages rendered scene. Contains terrain and trees.
 
 #pragma once
 
@@ -21,6 +21,7 @@
 #include "rendering/shadow_map.hpp"
 #include "scene/settings.hpp"
 #include "terrain/terrain.hpp"
+#include "vegetation/vegetation.hpp"
 
 namespace scene {
 
@@ -38,8 +39,11 @@ class Scene {
 
         core::Camera camera;
         terrain::Terrain terrain;
+        vegetation::Vegetation vegetation;
         rendering::Shader terrainShader;
         rendering::Shader terrainShadowShader;
+        rendering::Shader treeShader;
+        rendering::Shader treeShadowShader;
         rendering::ShadowMap shadowMap;
         rendering::FrameUniformBuffer frameUniforms;
 

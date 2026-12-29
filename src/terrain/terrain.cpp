@@ -62,6 +62,14 @@ void Terrain::draw(const rendering::Shader& shader, const TerrainSettings& setti
     glDrawArraysInstanced(GL_PATCHES, 0, 4, patchCount * patchCount);
 }
 
+const Heightmap& Terrain::getHeightmap() const {
+    return heightmap;
+}
+
+const Heightmap& Terrain::getAgeMap() const {
+    return ageMap;
+}
+
 void Terrain::uploadMap(const Heightmap& map, GLuint& mapTexture) {
     int resolution = map.getResolution();
 

@@ -1,0 +1,11 @@
+Textures are CC0 - https://creativecommons.org/publicdomain/zero/1.0/
+
+Twigs:
+Beech-like and broad from: https://opengameart.org/content/paramecijs-vegetation-base-texture-pack
+used: branch_30 and branch_17
+Fir from: https://polyhaven.com/a/fir_tree_01
+
+Bark:
+Oak: https://ambientcg.com/view?id=Bark012
+Grey: https://ambientcg.com/view?id=Bark004
+Fir: https://ambientcg.com/view?id=Bark014

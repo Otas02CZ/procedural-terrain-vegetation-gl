@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <vector>
+
 #include <glm/glm.hpp>
 
 namespace vegetation {
@@ -57,5 +59,8 @@ struct TreeConfig {
     // positive hangs down, negative rises
     float layerSlope = 0.0f;
 };
+
+// static tree configurations
+extern const std::vector<TreeConfig> TREE_CONFIGS;
 
 }

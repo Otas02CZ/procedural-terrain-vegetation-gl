@@ -62,7 +62,7 @@ void Terrain::draw(const rendering::Shader& shader, const TerrainSettings& setti
     glDrawArraysInstanced(GL_PATCHES, 0, 4, patchCount * patchCount);
 }
 
-void Terrain::uploadMap(const Heightmap& map, unsigned int& mapTexture) {
+void Terrain::uploadMap(const Heightmap& map, GLuint& mapTexture) {
     int resolution = map.getResolution();
 
     // texture size fixed, must create new one

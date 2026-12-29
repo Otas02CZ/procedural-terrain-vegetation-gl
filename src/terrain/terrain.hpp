@@ -36,11 +36,11 @@ class Terrain {
         rendering::TextureArray albedoMaps;
         rendering::TextureArray normalMaps;
 
-        unsigned int heightTexture = 0;
-        unsigned int ageTexture = 0;
-        unsigned int vao = 0;
+        GLuint heightTexture = 0;
+        GLuint ageTexture = 0;
+        GLuint vao = 0;
 
-        void uploadMap(const Heightmap& map, unsigned int& mapTexture);
+        void uploadMap(const Heightmap& map, GLuint& mapTexture);
 };
 
 }

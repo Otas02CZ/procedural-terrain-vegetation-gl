@@ -29,10 +29,10 @@ class TextureArray {
         TextureArray(const TextureArray&) = delete;
         TextureArray& operator=(const TextureArray&) = delete;
 
-        void bind(unsigned int unit) const;
+        void bind(GLuint unit) const;
     
     private:
-        unsigned int id = 0;
+        GLuint id = 0;
         int width = 0;
         int height = 0;
 

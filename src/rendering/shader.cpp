@@ -46,8 +46,8 @@ std::string Shader::readFile(const std::string& path) {
 }
 
 
-unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
-    unsigned int shader;
+GLuint Shader::loadCompileShader(GLenum type, const std::string& path) {
+    GLuint shader;
     shader = glCreateShader(type);
     std::string common = readFile("common.glsl");
     std::string source = readFile(path);
@@ -68,10 +68,10 @@ unsigned int Shader::loadCompileShader(GLenum type, const std::string& path) {
     return shader;
 }
 
-unsigned int Shader::assembleShader(const std::vector<unsigned int>& shaders) {
-    unsigned int shaderProgram;
+GLuint Shader::assembleShader(const std::vector<GLuint>& shaders) {
+    GLuint shaderProgram;
     shaderProgram = glCreateProgram();
-    for (unsigned int shader : shaders) {
+    for (GLuint shader : shaders) {
         glAttachShader(shaderProgram, shader);
     }
     glLinkProgram(shaderProgram);
@@ -83,7 +83,7 @@ unsigned int Shader::assembleShader(const std::vector<unsigned int>& shaders) {
         throw std::runtime_error(std::string("Failed to link shader program\n") + infoLog);
     }
 
-    for (unsigned int shader : shaders) {
+    for (GLuint shader : shaders) {
         glDeleteShader(shader);
     }
 

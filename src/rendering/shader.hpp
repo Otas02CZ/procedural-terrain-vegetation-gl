@@ -22,7 +22,7 @@ namespace rendering {
 
 class Shader {
     public:
-        unsigned int id;
+        GLuint id;
 
         // paths are relative to res/shaders
         Shader(const std::string& vertexPath, const std::string& fragPath);
@@ -56,8 +56,8 @@ class Shader {
 
     private:
         std::string readFile(const std::string& path);
-        unsigned int loadCompileShader(GLenum type, const std::string& path);
-        unsigned int assembleShader(const std::vector<unsigned int>& shaders);
+        GLuint loadCompileShader(GLenum type, const std::string& path);
+        GLuint assembleShader(const std::vector<GLuint>& shaders);
 };
 
 }

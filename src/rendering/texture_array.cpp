@@ -42,7 +42,7 @@ TextureArray::~TextureArray() {
     glDeleteTextures(1, &id);
 }
 
-void TextureArray::bind(unsigned int unit) const {
+void TextureArray::bind(GLuint unit) const {
     glBindTextureUnit(unit, id);
 }
 

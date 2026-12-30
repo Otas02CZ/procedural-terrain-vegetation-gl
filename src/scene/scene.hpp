@@ -18,6 +18,7 @@
 #include "terrain/terrain.hpp"
 #include "vegetation/trees.hpp"
 #include "vegetation/grass.hpp"
+#include "water/water.hpp"
 
 namespace scene {
 
@@ -29,6 +30,7 @@ class Scene {
 
         // with current settings
         void regenerateTerrain();
+        void regenerateLakes();
         void regenerateVegetation();
 
         core::Camera& getCamera();
@@ -40,11 +42,13 @@ class Scene {
 
         core::Camera camera;
         terrain::Terrain terrain;
+        water::Water water;
         // vegetation, its rendering
         vegetation::Grass grass;
         vegetation::Trees trees;
         rendering::Shader terrainShader;
         rendering::Shader terrainShadowShader;
+        rendering::Shader waterShader;
         rendering::Shader treeShader;
         rendering::Shader treeShadowShader;
         rendering::Shader grassShader;
@@ -54,6 +58,8 @@ class Scene {
         rendering::FrameUniformBuffer frameUniforms;
 
         void uploadFrameUniforms();
+        // water and vegetation, after each change of terrain or lakes
+        void placeOnTerrain();
 };
 
 }

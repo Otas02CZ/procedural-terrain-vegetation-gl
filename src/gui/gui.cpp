@@ -81,6 +81,13 @@ void Gui::drawScene(scene::SceneSettings& settings) const {
     ImGui::SeparatorText("Rendering");
     ImGui::SliderFloat("Shadow distance", &sun.shadowDistance, 50.0f, 2000.0f, "%.0f m");
     ImGui::Checkbox("Wireframe", &settings.wireframe);
+
+    water::WaterSettings& water = settings.water;
+    ImGui::SeparatorText("Water");
+    ImGui::SliderFloat("Wave height", &water.waveHeight, 0.0f, 1.0f, "%.2f m");
+    ImGui::SliderFloat("Wave length", &water.waveLength, 1.0f, 30.0f, "%.1f m");
+    ImGui::SliderFloat("Wave speed", &water.waveSpeed, 0.0f, 3.0f, "%.1fx");
+    ImGui::SliderFloat("Water detail", &water.detail, 10.0f, 150.0f, "%.0f");
 }
 
 void Gui::drawTerrain(scene::Scene& scene) const {
@@ -99,6 +106,14 @@ void Gui::drawTerrain(scene::Scene& scene) const {
     sliderFrequency("Age frequency", terrain.ageFrequency, 0.001f, 0.02f);
     if (ImGui::Button("Regenerate terrain")) {
         scene.regenerateTerrain();
+    }
+
+    terrain::LakeSettings& lakes = terrain.lakes;
+    ImGui::SeparatorText("Lakes");
+    ImGui::SliderFloat("Min area", &lakes.minArea, 10.0f, 5000.0f, "%.0f m2", ImGuiSliderFlags_Logarithmic);
+    ImGui::SliderFloat("Max area", &lakes.maxArea, 1000.0f, 1000000.0f, "%.0f m2", ImGuiSliderFlags_Logarithmic);
+    if (ImGui::Button("Regenerate lakes")) {
+        scene.regenerateLakes();
     }
 
     terrain::MaterialSettings& material = terrain.material;

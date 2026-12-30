@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Places trees and grass, based on terrain height, slope, age and density.
+// NOTE: Places trees and grass, based on terrain height, slope, age, water and density.
 
 #include "placement.hpp"
 
@@ -18,6 +18,11 @@ static float degrees(const glm::vec2& slope) {
     return glm::degrees(glm::atan(glm::length(slope)));
 }
 
+// water map is above the terrain only in lakes
+static bool isUnderWater(const terrain::Heightmap& heightmap, const terrain::Heightmap& waterMap, float x, float z) {
+    return waterMap.sample(x, z) > heightmap.sample(x, z);
+}
+
 // density noise for density of tree and grass placement
 static FastNoiseLite setupDensityNoise(const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings) {
     FastNoiseLite densityNoise(terrainSettings.seed + 4);
@@ -27,7 +32,7 @@ static FastNoiseLite setupDensityNoise(const terrain::TerrainSettings& terrainSe
 }
 
 std::vector<PlacedTree> Placement::placeTrees(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
-    const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings, int modelsPerConfig) {
+    const terrain::Heightmap& waterMap, const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings, int modelsPerConfig) {
     std::vector<PlacedTree> trees;
     std::mt19937 random(terrainSettings.seed);
     std::uniform_real_distribution<float> random01(0.0f, 1.0f);
@@ -61,6 +66,10 @@ std::vector<PlacedTree> Placement::placeTrees(const terrain::Heightmap& heightma
                 continue;
             }
 
+            if (isUnderWater(heightmap, waterMap, x, z)) {
+                continue;
+            }
+
             // more conifers with height, then any tree of that type
             float height = heightmap.sample(x, z);
             bool isConifer = random01(random) < ramp(settings.coniferLow, settings.coniferHigh, height);
@@ -79,7 +88,7 @@ std::vector<PlacedTree> Placement::placeTrees(const terrain::Heightmap& heightma
 }
 
 std::vector<GrassInstance> Placement::placeGrass(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
-    const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings,
+    const terrain::Heightmap& waterMap, const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings,
     glm::vec2 start, float size, int seed) {
     
     std::vector<GrassInstance> grass;
@@ -101,6 +110,9 @@ std::vector<GrassInstance> Placement::placeGrass(const terrain::Heightmap& heigh
             float meadow = 1.0f - ramp(material.ageLow, material.ageHigh, ageMap.sample(x, z));
             float density = ramp(-0.6f, 0.4f, densityNoise.GetNoise(x, z));
             if (random01(random) > meadow * density * settings.grassDensity) {
+                continue;
+            }
+            if (isUnderWater(heightmap, waterMap, x, z)) {
                 continue;
             }
             // rock starts here

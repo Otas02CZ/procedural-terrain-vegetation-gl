@@ -44,7 +44,7 @@ void Grass::place(const VegetationSettings& settings, const terrain::Terrain& te
     for (int i = 0; i < side * side; i++) {
         glm::vec2 start = glm::vec2(i % side, i / side) * REGION_SIZE - worldSize * 0.5f;
         std::vector<GrassInstance> grass = Placement().placeGrass(terrain.getHeightmap(), terrain.getAgeMap(),
-            terrainSettings, settings, start, REGION_SIZE, terrainSettings.seed + i);
+            terrain.getWaterMap(), terrainSettings, settings, start, REGION_SIZE, terrainSettings.seed + i);
         if (grass.empty()) {
             continue;
         }

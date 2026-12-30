@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Places trees and grass, based on terrain height, slope, age and density.
+// NOTE: Places trees and grass, based on terrain height, slope, age, water and density.
 
 #pragma once
 
@@ -46,10 +46,10 @@ class Placement {
         // places trees
         // modelsPerConfig is the number of really generated models
         std::vector<PlacedTree> placeTrees(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
-            const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings, int modelsPerConfig);
+            const terrain::Heightmap& waterMap, const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings, int modelsPerConfig);
         // places grass in a single sub-region 
         std::vector<GrassInstance> placeGrass(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
-            const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings,
+            const terrain::Heightmap& waterMap, const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings,
             glm::vec2 start, float size, int seed);
 
     private:

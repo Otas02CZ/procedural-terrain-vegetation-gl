@@ -40,3 +40,42 @@ float sunShadow(vec3 position) {
     float fade = smoothstep(0.8, 1.0, distance(position, frame.cameraPosition.xyz) / shadowDistance);
     return mix(lit, 1.0, fade);
 }
+
+// water waves, used by both water.tese and water.frag
+uniform sampler2D waveMap; // repeating noise, r is height, gb its slope
+uniform float waveHeight; // meters, from trough to crest
+uniform float waveLength; // meters
+uniform float waveSpeed;
+
+// 0 at the shore, 1 in deeper water
+// waves there would uncover the edge of the water
+float waveStrength(float depth) {
+    return smoothstep(0.0, 4.0 * waveHeight + 0.001, depth);
+}
+
+// one moving copy of the wave texture, x is height, yz its slope along world x and z
+// angle in radians, size of the texture in meters, speed in meters per second
+vec3 waveLayer(vec2 position, vec2 dx, vec2 dy, float angle, float size, float speed) {
+    // world to texture, texture is turned by the angle and moves along its own x axis
+    mat2 rotation = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+    vec2 uv = rotation * position / size;
+    uv.x -= speed * waveSpeed * frame.cameraPosition.w / size;
+
+    // mipmap
+    vec3 wave = textureGrad(waveMap, uv, rotation * dx / size, rotation * dy / size).rgb;
+    // slope is per whole texture, to meters and back to world directions
+    // get opposite rotation
+    return vec3(wave.x, transpose(rotation) * wave.yz / size);
+}
+
+// sum of three layers, x is height in meters, yz its slope along world x and z
+// dx and dy are distances to the next vertices or pixels in meters
+// different directions change shape of the waves, one layer would only slide
+// different sizes hide that the texture repeats
+vec3 waterWaves(vec2 position, vec2 dx, vec2 dy) {
+    vec3 large = waveLayer(position, dx, dy, 0.6, 8.0 * waveLength, 1.3);
+    vec3 medium = waveLayer(position, dx, dy, 1.5, 6.1 * waveLength, 1.0);
+    vec3 small = waveLayer(position, dx, dy, -0.4, 2.7 * waveLength, 0.6);
+    // sum of squared weights is about 1, result has the same height as one layer
+    return waveHeight * (0.7 * large + 0.6 * medium + 0.35 * small);
+}

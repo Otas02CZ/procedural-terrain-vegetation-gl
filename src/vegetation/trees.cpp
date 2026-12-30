@@ -98,7 +98,8 @@ void Trees::generateModels(const VegetationSettings& settings) {
 }
 
 void Trees::placeTrees(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings) {
-    trees = Placement().placeTrees(terrain.getHeightmap(), terrain.getAgeMap(), terrainSettings, settings, modelsPerConfig);
+    trees = Placement().placeTrees(terrain.getHeightmap(), terrain.getAgeMap(), terrain.getWaterMap(),
+        terrainSettings, settings, modelsPerConfig);
 }
 
 void Trees::update(const glm::vec3& cameraPosition, const VegetationSettings& settings) {

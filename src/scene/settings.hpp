@@ -10,6 +10,7 @@
 
 #include "terrain/terrain_settings.hpp"
 #include "vegetation/vegetation_settings.hpp"
+#include "water/water_settings.hpp"
 
 namespace scene {
 
@@ -27,6 +28,7 @@ struct SceneSettings {
     SunSettings sun;
     terrain::TerrainSettings terrain;
     vegetation::VegetationSettings vegetation;
+    water::WaterSettings water;
     bool wireframe = false;
 };
 

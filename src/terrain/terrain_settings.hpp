@@ -53,6 +53,13 @@ struct MaterialSettings {
     float rockScale = 6.0f;
 };
 
+struct LakeSettings {
+    // square meters
+    float minArea = 200.0f; // skip smaller ones
+    float maxArea = 100000.0f; // larger lakes have their water level lowered
+    float minDepth = 0.5f; // minimal lake depth
+};
+
 struct TerrainSettings {
     int seed = 42;
     float worldSize = 512.0f; // meters
@@ -60,6 +67,7 @@ struct TerrainSettings {
     float maxHeight = 300.0f;
     NoiseSettings noise;
     ErosionSettings erosion;
+    LakeSettings lakes;
     MaterialSettings material;
 
     float ageFrequency = 0.006f; // vegetation placement age, texture blending

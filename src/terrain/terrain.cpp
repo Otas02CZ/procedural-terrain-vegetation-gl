@@ -11,6 +11,7 @@ namespace terrain {
 Terrain::Terrain(const TerrainSettings& settings)
     : heightmap(TerrainGenerator().generate(settings)),
     ageMap(TerrainGenerator().generateAgeMap(settings)),
+    waterMap(LakeGenerator().generate(heightmap, settings.lakes)),
     albedoMaps({"terrain/grass_albedo.jpg", "terrain/forest_albedo.jpg", "terrain/rock_albedo.jpg"},
                {"terrain/grass_height.jpg", "terrain/forest_height.jpg", "terrain/rock_height.jpg"}, true),
     normalMaps({"terrain/grass_normal.jpg", "terrain/forest_normal.jpg", "terrain/rock_normal.jpg"}, {}, false) {
@@ -29,8 +30,13 @@ Terrain::~Terrain() {
 void Terrain::regenerate(const TerrainSettings& settings) {
     heightmap = TerrainGenerator().generate(settings);
     ageMap = TerrainGenerator().generateAgeMap(settings);
+    regenerateLakes(settings.lakes);
     uploadMap(heightmap, heightTexture);
     uploadMap(ageMap, ageTexture);
+}
+
+void Terrain::regenerateLakes(const LakeSettings& settings) {
+    waterMap = LakeGenerator().generate(heightmap, settings);
 }
 
 void Terrain::draw(const rendering::Shader& shader, const TerrainSettings& settings) const {
@@ -68,6 +74,10 @@ const Heightmap& Terrain::getHeightmap() const {
 
 const Heightmap& Terrain::getAgeMap() const {
     return ageMap;
+}
+
+const Heightmap& Terrain::getWaterMap() const {
+    return waterMap;
 }
 
 void Terrain::uploadMap(const Heightmap& map, GLuint& mapTexture) {

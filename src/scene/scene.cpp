@@ -11,10 +11,12 @@ namespace scene {
 Scene::Scene(int width, int height)
     : camera(glm::vec3(0.0f, 60.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height),
     terrain(settings.terrain),
+    water(terrain),
     grass(settings.vegetation, terrain, settings.terrain),
     trees(settings.vegetation, terrain, settings.terrain),
     terrainShader("terrain.vert", "terrain.tesc", "terrain.tese", "terrain.frag"),
     terrainShadowShader("terrain.vert", "terrain.tesc", "terrain.tese", "shadow.frag"),
+    waterShader("water.vert", "terrain.tesc", "water.tese", "water.frag"),
     treeShader("tree.vert", "tree.frag"),
     treeShadowShader("tree.vert", "tree_shadow.frag"),
     grassShader("grass.vert", "grass.frag"),
@@ -52,12 +54,25 @@ void Scene::render() {
     trees.draw(treeShader);
     grassShader.activate();
     grass.draw(grassShader, camera.getPosition(), settings.vegetation);
+    // transparent, must be last
+    waterShader.activate();
+    water.draw(waterShader, settings.water);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void Scene::regenerateTerrain() {
     terrain.regenerate(settings.terrain);
-    // trees have to stand on the new terrain
+    placeOnTerrain();
+}
+
+void Scene::regenerateLakes() {
+    terrain.regenerateLakes(settings.terrain.lakes);
+    placeOnTerrain();
+}
+
+void Scene::placeOnTerrain() {
+    water.generate(terrain);
+    // vegetation has to stand on the new terrain and out of the water
     trees.placeTrees(settings.vegetation, terrain, settings.terrain);
     grass.place(settings.vegetation, terrain, settings.terrain);
 }

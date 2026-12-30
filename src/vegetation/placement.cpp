@@ -1,10 +1,10 @@
-// FILE: tree_placement.cpp
+// FILE: placement.cpp
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Places trees, based on terrain height, slope, age and density.
+// NOTE: Places trees and grass, based on terrain height, slope, age and density.
 
-#include "tree_placement.hpp"
+#include "placement.hpp"
 
 namespace vegetation {
 
@@ -13,16 +13,27 @@ static float ramp(float low, float high, float value) {
     return glm::smoothstep(low, glm::max(high, low + 0.001f), value);
 }
 
-std::vector<PlacedTree> TreePlacement::place(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
+// slope vector to degrees
+static float degrees(const glm::vec2& slope) {
+    return glm::degrees(glm::atan(glm::length(slope)));
+}
+
+// density noise for density of tree and grass placement
+static FastNoiseLite setupDensityNoise(const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings) {
+    FastNoiseLite densityNoise(terrainSettings.seed + 4);
+    densityNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
+    densityNoise.SetFrequency(settings.densityFrequency);
+    return densityNoise;
+}
+
+std::vector<PlacedTree> Placement::placeTrees(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
     const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings, int modelsPerConfig) {
     std::vector<PlacedTree> trees;
     std::mt19937 random(terrainSettings.seed);
     std::uniform_real_distribution<float> random01(0.0f, 1.0f);
 
     // makes clearings and thinner parts in forests
-    FastNoiseLite densityNoise(terrainSettings.seed + 4);
-    densityNoise.SetNoiseType(FastNoiseLite::NoiseType_OpenSimplex2);
-    densityNoise.SetFrequency(settings.densityFrequency);
+    FastNoiseLite densityNoise = setupDensityNoise(terrainSettings, settings);
 
     // indices of configs by type
     std::vector<int> deciduous;
@@ -46,7 +57,7 @@ std::vector<PlacedTree> TreePlacement::place(const terrain::Heightmap& heightmap
             float forest = ramp(material.ageLow, material.ageHigh, age);
             float density = ramp(-0.6f, 0.4f, densityNoise.GetNoise(x, z));
             float chance = glm::max(forest * density * settings.density, MIN_CHANCE);
-            if (random01(random) > chance || slopeAt(heightmap, x, z) > settings.maxSlope) {
+            if (random01(random) > chance || degrees(slopeAt(heightmap, x, z)) > settings.maxSlope) {
                 continue;
             }
 
@@ -67,12 +78,51 @@ std::vector<PlacedTree> TreePlacement::place(const terrain::Heightmap& heightmap
     return trees;
 }
 
-float TreePlacement::slopeAt(const terrain::Heightmap& heightmap, float x, float z) const {
+std::vector<GrassInstance> Placement::placeGrass(const terrain::Heightmap& heightmap, const terrain::Heightmap& ageMap,
+    const terrain::TerrainSettings& terrainSettings, const VegetationSettings& settings,
+    glm::vec2 start, float size, int seed) {
+    
+    std::vector<GrassInstance> grass;
+    std::mt19937 random(seed);
+    std::uniform_real_distribution<float> random01(0.0f, 1.0f);
+
+    // density grass placement
+    FastNoiseLite densityNoise = setupDensityNoise(terrainSettings, settings);
+
+    const terrain::MaterialSettings& material = terrainSettings.material;
+    int cells = static_cast<int>(size / GRASS_CELL_SIZE);
+    for (int cellZ = 0; cellZ < cells; cellZ++) {
+        for (int cellX = 0; cellX < cells; cellX++) {
+            // random position offset within the cell
+            float x = start.x + (cellX + random01(random)) * GRASS_CELL_SIZE;
+            float z = start.y + (cellZ + random01(random)) * GRASS_CELL_SIZE;
+
+            // opposite of trees, less grass in old forests
+            float meadow = 1.0f - ramp(material.ageLow, material.ageHigh, ageMap.sample(x, z));
+            float density = ramp(-0.6f, 0.4f, densityNoise.GetNoise(x, z));
+            if (random01(random) > meadow * density * settings.grassDensity) {
+                continue;
+            }
+            // rock starts here
+            glm::vec2 slope = slopeAt(heightmap, x, z);
+            if (degrees(slope) > material.slopeLow) {
+                continue;
+            }
+
+            float scale = glm::mix(0.7f, 1.3f, random01(random));
+            float rotation = random01(random) * glm::two_pi<float>();
+            grass.push_back({glm::vec3(x, heightmap.sample(x, z) - GRASS_SINK, z), slope, scale, rotation});
+        }
+    }
+
+    return grass;
+}
+
+glm::vec2 Placement::slopeAt(const terrain::Heightmap& heightmap, float x, float z) const {
     // height change per meter, from points 1 m to each side
-    glm::vec2 slope(
+    return 0.5f * glm::vec2(
         heightmap.sample(x + 1.0f, z) - heightmap.sample(x - 1.0f, z),
         heightmap.sample(x, z + 1.0f) - heightmap.sample(x, z - 1.0f));
-    return glm::degrees(glm::atan(glm::length(slope) * 0.5f));
 }
 
 }

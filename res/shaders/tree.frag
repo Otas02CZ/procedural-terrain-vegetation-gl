@@ -13,7 +13,7 @@ void main() {
     vec4 color = texture(treeMaps, uv);
 
     // cut out the space between leaves
-    // increased opacity, distant trees would loose trees
+    // increased opacity, distant trees would loose leaves
     float mip = max(textureQueryLod(treeMaps, uv.xy).x, 0.0);
     if (color.a * (1.0 + 0.3 * mip) < 0.4) {
         discard;

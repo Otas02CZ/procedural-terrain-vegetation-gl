@@ -1,4 +1,4 @@
-// FILE: vegetation.hpp
+// FILE: trees.hpp
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
@@ -20,17 +20,17 @@
 #include "vegetation/tree_generator.hpp"
 #include "vegetation/tree_mesh.hpp"
 #include "vegetation/tree_mesh_generator.hpp"
-#include "vegetation/tree_placement.hpp"
+#include "vegetation/placement.hpp"
 #include "vegetation/vegetation_settings.hpp"
 
 namespace vegetation {
 
-class Vegetation {
+class Trees {
     public:
-        Vegetation(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings);
-        ~Vegetation();
-        Vegetation(const Vegetation&) = delete;
-        Vegetation& operator=(const Vegetation&) = delete;
+        Trees(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings);
+        ~Trees();
+        Trees(const Trees&) = delete;
+        Trees& operator=(const Trees&) = delete;
 
         // generate new models, must run placement afterwards
         void generateModels(const VegetationSettings& settings);

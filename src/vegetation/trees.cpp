@@ -1,11 +1,11 @@
-// FILE: vegetation.cpp
+// FILE: trees.cpp
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
 // NOTE: Tree models, their instances on the terrain and rendering.
 //       Models generated once.
 
-#include "vegetation.hpp"
+#include "trees.hpp"
 
 namespace vegetation {
 
@@ -20,7 +20,7 @@ static void addAttribute(GLuint vao, GLuint binding, GLuint location, GLint floa
     glVertexArrayAttribBinding(vao, location, binding);
 }
 
-Vegetation::Vegetation(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings)
+Trees::Trees(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings)
     // order must match layers in tree_config.cpp, bark has no opacity
     : textures({"trees/oak_bark.jpg", "trees/grey_bark.jpg", "trees/fir_bark.jpg",
                 "trees/beech_twig_albedo.jpg", "trees/broad_twig_albedo.jpg", "trees/fir_twig_albedo.jpg"},
@@ -31,14 +31,14 @@ Vegetation::Vegetation(const VegetationSettings& settings, const terrain::Terrai
     placeTrees(settings, terrain, terrainSettings);
 }
 
-Vegetation::~Vegetation() {
+Trees::~Trees() {
     glDeleteBuffers(1, &vertexBuffer);
     glDeleteBuffers(1, &indexBuffer);
     glDeleteBuffers(1, &instanceBuffer);
     glDeleteVertexArrays(1, &vao);
 }
 
-void Vegetation::createVertexArray() {
+void Trees::createVertexArray() {
     glCreateVertexArrays(1, &vao);
 
     // locations must match tree.vert
@@ -59,7 +59,7 @@ void Vegetation::createVertexArray() {
     glVertexArrayVertexBuffer(vao, INSTANCE_BINDING, instanceBuffer, 0, sizeof(TreeInstance));
 }
 
-void Vegetation::generateModels(const VegetationSettings& settings) {
+void Trees::generateModels(const VegetationSettings& settings) {
     // all meshes are stored one after another
     std::vector<TreeVertex> vertices;
     std::vector<unsigned int> indices;
@@ -97,11 +97,11 @@ void Vegetation::generateModels(const VegetationSettings& settings) {
     glVertexArrayElementBuffer(vao, indexBuffer);
 }
 
-void Vegetation::placeTrees(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings) {
-    trees = TreePlacement().place(terrain.getHeightmap(), terrain.getAgeMap(), terrainSettings, settings, modelsPerConfig);
+void Trees::placeTrees(const VegetationSettings& settings, const terrain::Terrain& terrain, const terrain::TerrainSettings& terrainSettings) {
+    trees = Placement().placeTrees(terrain.getHeightmap(), terrain.getAgeMap(), terrainSettings, settings, modelsPerConfig);
 }
 
-void Vegetation::update(const glm::vec3& cameraPosition, const VegetationSettings& settings) {
+void Trees::update(const glm::vec3& cameraPosition, const VegetationSettings& settings) {
     // group trees by mesh, same index as in meshes
     std::vector<std::vector<TreeInstance>> groups(meshes.size());
     for (const PlacedTree& tree : trees) {
@@ -130,7 +130,7 @@ void Vegetation::update(const glm::vec3& cameraPosition, const VegetationSetting
     glNamedBufferData(instanceBuffer, instances.size() * sizeof(TreeInstance), instances.data(), GL_STREAM_DRAW);
 }
 
-void Vegetation::draw(const rendering::Shader& shader) const {
+void Trees::draw(const rendering::Shader& shader) const {
     shader.setInt("treeMaps", 0);
     textures.bind(0);
     glBindVertexArray(vao);

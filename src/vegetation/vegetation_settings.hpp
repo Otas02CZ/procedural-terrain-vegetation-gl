@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Settings of tree models, their placement and rendering.
+// NOTE: Settings of trees and grass models, their placement and rendering.
 
 #pragma once
 
@@ -24,6 +24,10 @@ struct VegetationSettings {
 
     // rendering, multiplies distances of all levels of detail
     float lodDistance = 1.0f;
+
+    // grass settings
+    float grassDensity = 0.8f; // chance of grass 0 to 1
+    float grassDistance = 80.0f; // meters rendering only
 };
 
 }

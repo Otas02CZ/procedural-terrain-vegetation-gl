@@ -2,7 +2,7 @@
 // PROJECT: Modelling and visualization of terrain with vegetation in OpenGL
 // AUTHOR: Otakar Kočí <xkocio00@stud.fit.vutbr.cz>
 // DATE: 2026
-// NOTE: Manages rendered scene. Contains terrain and trees.
+// NOTE: Manages rendered scene. Contains terrain, trees and grass.
 
 #include "scene.hpp"
 
@@ -11,27 +11,34 @@ namespace scene {
 Scene::Scene(int width, int height)
     : camera(glm::vec3(0.0f, 60.0f, 0.0f), 0.0f, -90.0f, 45.0f, width, height),
     terrain(settings.terrain),
-    vegetation(settings.vegetation, terrain, settings.terrain),
+    grass(settings.vegetation, terrain, settings.terrain),
+    trees(settings.vegetation, terrain, settings.terrain),
     terrainShader("terrain.vert", "terrain.tesc", "terrain.tese", "terrain.frag"),
     terrainShadowShader("terrain.vert", "terrain.tesc", "terrain.tese", "shadow.frag"),
     treeShader("tree.vert", "tree.frag"),
-    treeShadowShader("tree.vert", "tree_shadow.frag") {
+    treeShadowShader("tree.vert", "tree_shadow.frag"),
+    grassShader("grass.vert", "grass.frag"),
+    grassShadowShader("grass.vert", "grass_shadow.frag") {
     terrainShadowShader.activate();
     terrainShadowShader.setBool("shadowPass", true);
     treeShadowShader.activate();
     treeShadowShader.setBool("shadowPass", true);
+    grassShadowShader.activate();
+    grassShadowShader.setBool("shadowPass", true);
 }
 
 void Scene::render() {
     uploadFrameUniforms();
-    vegetation.update(camera.getPosition(), settings.vegetation);
+    trees.update(camera.getPosition(), settings.vegetation);
 
     // shadow depth pass
     shadowMap.begin();
     terrainShadowShader.activate();
     terrain.draw(terrainShadowShader, settings.terrain);
     treeShadowShader.activate();
-    vegetation.draw(treeShadowShader);
+    trees.draw(treeShadowShader);
+    grassShadowShader.activate();
+    grass.draw(grassShadowShader, camera.getPosition(), settings.vegetation);
     shadowMap.end();
 
     // normal render pass
@@ -42,19 +49,23 @@ void Scene::render() {
     glPolygonMode(GL_FRONT_AND_BACK, settings.wireframe ? GL_LINE : GL_FILL);
     terrain.draw(terrainShader, settings.terrain);
     treeShader.activate();
-    vegetation.draw(treeShader);
+    trees.draw(treeShader);
+    grassShader.activate();
+    grass.draw(grassShader, camera.getPosition(), settings.vegetation);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void Scene::regenerateTerrain() {
     terrain.regenerate(settings.terrain);
     // trees have to stand on the new terrain
-    vegetation.placeTrees(settings.vegetation, terrain, settings.terrain);
+    trees.placeTrees(settings.vegetation, terrain, settings.terrain);
+    grass.place(settings.vegetation, terrain, settings.terrain);
 }
 
-void Scene::regenerateTrees() {
-    vegetation.generateModels(settings.vegetation);
-    vegetation.placeTrees(settings.vegetation, terrain, settings.terrain);
+void Scene::regenerateVegetation() {
+    trees.generateModels(settings.vegetation);
+    trees.placeTrees(settings.vegetation, terrain, settings.terrain);
+    grass.place(settings.vegetation, terrain, settings.terrain);
 }
 
 void Scene::uploadFrameUniforms() {

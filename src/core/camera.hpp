@@ -40,7 +40,7 @@ class Camera {
         int windowWidth;
         int windowHeight;
         float sensitivity = 0.02f;
-        float speed = 20.0f;
+        float speed = 8.0f;
 
         glm::vec3 cameraFront;
         glm::vec3 cameraUp;

@@ -144,10 +144,10 @@ void Gui::drawVegetation(scene::Scene& scene) const {
     vegetation::VegetationSettings& vegetation = scene.getSettings().vegetation;
     ImGui::SeparatorText("Models");
     ImGui::InputInt("Seed", &vegetation.seed);
-    // clamped, at least one model is needed even when the value is typed
+    // at least a single model
     ImGui::SliderInt("Models per config", &vegetation.modelsPerConfig, 1, 8, "%d", ImGuiSliderFlags_AlwaysClamp);
-    if (ImGui::Button("Regenerate trees")) {
-        scene.regenerateTrees();
+    if (ImGui::Button("Regenerate vegetation")) {
+        scene.regenerateVegetation();
     }
 
     ImGui::SeparatorText("Placement");
@@ -156,9 +156,11 @@ void Gui::drawVegetation(scene::Scene& scene) const {
     ImGui::SliderFloat("Max slope", &vegetation.maxSlope, 0.0f, 90.0f, "%.0f deg");
     ImGui::SliderFloat("Conifer height low", &vegetation.coniferLow, 0.0f, 300.0f, "%.0f m");
     ImGui::SliderFloat("Conifer height high", &vegetation.coniferHigh, 0.0f, 300.0f, "%.0f m");
+    ImGui::SliderFloat("Grass density", &vegetation.grassDensity, 0.0f, 1.0f);
 
     ImGui::SeparatorText("Rendering");
     ImGui::SliderFloat("LOD distance", &vegetation.lodDistance, 0.1f, 4.0f, "%.1fx");
+    ImGui::SliderFloat("Grass distance", &vegetation.grassDistance, 10.0f, 500.0f, "%.1f");
 }
 
 void Gui::nextColumn() const {

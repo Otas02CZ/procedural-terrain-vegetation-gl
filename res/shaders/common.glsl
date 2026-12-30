@@ -79,3 +79,52 @@ vec3 waterWaves(vec2 position, vec2 dx, vec2 dy) {
     // sum of squared weights is about 1, result has the same height as one layer
     return waveHeight * (0.7 * large + 0.6 * medium + 0.35 * small);
 }
+
+// how much light is scattered on the way straight up through the atmosphere
+const vec3 AIR = vec3(0.046, 0.108, 0.265); // small molecules, blue the most
+const float HAZE = 0.008; // dust and water drops, all colors the same
+
+// amount of air in a direction, height is its y
+// 1 straight up, about 30 at the horizon, where the way through the atmosphere is the longest
+float airAmount(float height) {
+    return 1.0 / (max(height, 0.0) + 0.03);
+}
+
+// color of the sun light after it passes the atmosphere
+// low sun passes more air and loses its blue part, so it gets warmer
+vec3 sunLight() {
+    // reduced, full amount of air would make the low sun too dark and orange
+    float air = 0.4 * airAmount(frame.sunDirection.y);
+    return frame.sunColor.rgb * exp(-(AIR + HAZE) * air);
+}
+
+// color of the sky without the sun disc, direction from the camera, normalized
+vec3 skyColor(vec3 direction) {
+    // cosine of the angle to the sun, 1 when looking into it
+    float sunAngle = dot(direction, frame.sunDirection.xyz);
+
+    // how much light bounces towards the camera at this angle
+    // air scatters almost evenly to all sides (rayleigh)
+    float airPhase = 0.06 * (1.0 + sunAngle * sunAngle);
+    // haze scatters mostly forward, creates the glow around the sun (mie)
+    const float G = 0.9; // closer to 1, smaller and stronger glow
+    float hazePhase = 0.08 * (1.0 - G * G) / pow(1.0 + G * G - 2.0 * G * sunAngle, 1.5);
+
+    // mix of both by their amounts
+    vec3 scattered = (AIR * airPhase + HAZE * hazePhase) / (AIR + HAZE);
+    // blue above, near the horizon there is enough air to scatter all colors, so it is white
+    scattered *= 1.0 - exp(-(AIR + HAZE) * airAmount(direction.y));
+
+    // brightness of the sky, compressed to 0 - 1 without a hard edge around the sun
+    const float EXPOSURE = 15.0;
+    return 1.0 - exp(-EXPOSURE * sunLight() * scattered);
+}
+
+// distant objects fade into the sky behind them
+// linear color, must be used before gamma correction
+vec3 addFog(vec3 color, vec3 position) {
+    const float DENSITY = 0.0003; // per meter
+    vec3 ray = position - frame.cameraPosition.xyz;
+    float amount = 1.0 - exp(-DENSITY * length(ray));
+    return mix(color, skyColor(normalize(ray)), amount);
+}

@@ -18,7 +18,10 @@ void main() {
     float diffuse = max(dot(normalize(worldNormal), frame.sunDirection.xyz), 0.0) * shadow;
     // darker at the ground
     float brightness = mix(0.6, 1.0, uv.y);
-    vec3 result = (frame.sunColor.w + diffuse) * brightness * frame.sunColor.rgb * color.rgb;
+    // only direct light is colored by the atmosphere
+    vec3 light = frame.sunColor.w * frame.sunColor.rgb + diffuse * sunLight();
+    vec3 result = light * brightness * color.rgb;
+    result = addFog(result, worldPosition);
     // gamma correction
     FragColor = vec4(pow(result, vec3(1.0 / 2.2)), 1.0);
 }

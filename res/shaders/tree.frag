@@ -30,7 +30,10 @@ void main() {
 
     // only leaves are tinted
     vec3 albedo = color.rgb * mix(vec3(1.0), tint, translucency);
-    vec3 result = (ambientStrength + diffuseStrength) * frame.sunColor.rgb * albedo;
+    // only direct light is colored by the atmosphere
+    vec3 light = ambientStrength * frame.sunColor.rgb + diffuseStrength * sunLight();
+    vec3 result = light * albedo;
+    result = addFog(result, worldPosition);
     // with gamma correction
     FragColor = vec4(pow(result, vec3(1.0 / 2.2)), 1.0);
 }

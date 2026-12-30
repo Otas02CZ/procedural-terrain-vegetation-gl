@@ -136,9 +136,11 @@ void main() {
 
     float diffuseStrength = max(dot(material.normal, frame.sunDirection.xyz), 0.0) * sunShadow(worldPosition);
     vec3 ambient = frame.sunColor.w * frame.sunColor.rgb;
-    vec3 diffuse = diffuseStrength * frame.sunColor.rgb;
+    // only direct light is colored by the atmosphere
+    vec3 diffuse = diffuseStrength * sunLight();
 
     vec3 result = (ambient + diffuse) * material.albedo;
+    result = addFog(result, worldPosition);
     // with gamma correction
     FragColor = vec4(pow(result, vec3(1.0 / 2.2)), 1.0);
 }

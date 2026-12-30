@@ -14,6 +14,7 @@
 #include "rendering/frame_uniforms.hpp"
 #include "rendering/shader.hpp"
 #include "rendering/shadow_map.hpp"
+#include "rendering/sky.hpp"
 #include "scene/settings.hpp"
 #include "terrain/terrain.hpp"
 #include "vegetation/trees.hpp"
@@ -56,6 +57,7 @@ class Scene {
         // shadow mapping
         rendering::ShadowMap shadowMap;
         rendering::FrameUniformBuffer frameUniforms;
+        rendering::Sky sky;
 
         void uploadFrameUniforms();
         // water and vegetation, after each change of terrain or lakes

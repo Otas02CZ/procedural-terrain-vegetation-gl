@@ -9,7 +9,7 @@
 namespace vegetation {
 
 // bark layer, twig layer, twig width and length
-// layers must match the texture order in vegetation.cpp
+// layers must match the texture order in trees.cpp
 static const TreeSkin BEECH = {0, 3, glm::vec2(0.55f, 1.3f)};
 static const TreeSkin BROADLEAF = {1, 4, glm::vec2(0.9f, 1.1f)};
 static const TreeSkin FIR = {2, 5, glm::vec2(1.15f, 1.3f)};

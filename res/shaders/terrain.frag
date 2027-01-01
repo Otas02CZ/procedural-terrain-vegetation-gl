@@ -76,7 +76,7 @@ Material triplanarMaterial(int layer, float scale, vec3 normal) {
     vec3 weights = pow(abs(normal), vec3(4.0));
     weights /= weights.x + weights.y + weights.z;
 
-    vec2 uvX = worldPosition.zy / scale;
+    vec2 uvX = worldPosition.zy / scale; // along x
     vec2 uvY = worldPosition.xz / scale;
     vec2 uvZ = worldPosition.xy / scale;
 

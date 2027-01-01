@@ -40,8 +40,7 @@ void Terrain::regenerateLakes(const LakeSettings& settings) {
 }
 
 void Terrain::draw(const rendering::Shader& shader, const TerrainSettings& settings) const {
-    // round up
-    int patchCount = (heightmap.getResolution() - 1 + PATCH_SIZE - 1) / PATCH_SIZE;
+    int patchCount = (heightmap.getResolution() - 1) / PATCH_SIZE;
 
     shader.setInt("heightmap", 0);
     shader.setInt("ageMap", 1);

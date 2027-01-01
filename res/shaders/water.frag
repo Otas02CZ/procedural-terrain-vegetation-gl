@@ -33,7 +33,7 @@ void main() {
     vec3 color = mix(SHALLOW_COLOR, DEEP_COLOR, 1.0 - exp(-0.5 * depth));
     color *= frame.sunColor.w * frame.sunColor.rgb + diffuse * sunColor;
 
-    // reflection of the sky, fresnel effect
+    // reflection of the sky, fresnel effect, schlick approx.
     float reflection = 0.02 + 0.98 * pow(1.0 - max(dot(normal, viewDirection), 0.0), 5.0);
     color = mix(color, skyColor(reflect(-viewDirection, normal)), reflection);
 
